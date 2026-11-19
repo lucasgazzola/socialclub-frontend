@@ -181,4 +181,15 @@ describe('AppLayout', () => {
     expect(linkCuotas).not.toHaveAttribute('aria-current', 'page');
     expect(linkCuotas.className).not.toContain('text-brand-300');
   });
+
+  it('mantiene el sidebar por encima del header en z-index para no recortar el botón flotante de colapso', () => {
+    const { container } = renderWithProviders(<AppLayout />, { ruta: '/admin' });
+
+    const aside = container.querySelector('aside')!;
+    const header = container.querySelector('header')!;
+
+    expect(aside.className).toContain('z-40');
+    expect(header.className).toContain('z-30');
+    expect(header.className).not.toContain('z-40');
+  });
 });

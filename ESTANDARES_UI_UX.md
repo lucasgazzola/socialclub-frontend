@@ -319,6 +319,7 @@ Para evitar que el usuario se confunda entre **cuentas de software** y **víncul
   * Menú lateral expandido: **`size={38}`**
   * Menú lateral colapsado: **`size={34}`**
 * Esto garantiza que no choque contra los bordes de la cabecera `h-16` y conviva en equilibrio con los textos *"SocialClub / Panel de gestión"*.
+* **Jerarquía de apilamiento (`z-index`) entre Sidebar y Header:** El `<aside>` debe mantener `z-40` y la barra superior `<header>` debe usar `z-30` (por debajo de modales `z-50`). Nunca igualar el `z-index` del `<header>` al del `<aside>`, ya que al estar después en el DOM recortaría el botón flotante de colapso (`-right-3`).
 
 ### B. Favicon Oficial de la Pestaña
 * El archivo favicon oficial es **`src/assets/favicon.png`** (cuadrado 1:1, `512 x 512 px`, fondo transparente, centrado).
@@ -347,3 +348,4 @@ Antes de commitear y solicitar revisión de PR hacia `dev`, verificar:
 10. [ ] **Formato de Commit Atómico:** Cumplir sin excepción el formato `<prefijo>[US-XX]: descripción en español` acordado en `AGENTS.md`.
 11. [ ] **Consistencia de botones principales:** Los botones de alta en listados ("Nuevo socio", "Nueva inscripción", "Nuevo usuario", etc.) son del mismo tamaño estándar (`Button size="md"`, `h-9`, `text-sm`, icono `size={16}`) sin clases reducidas ad-hoc.
 12. [ ] **Disposición de filtros (Patrón US-04):** Filtro de estados (`StatusTabs`) ubicado arriba de la barra de búsqueda, y filtro desplegable junto al menú de exportación a la derecha.
+13. [ ] **Capas de apilamiento (`z-index`) del Layout:** En `AppLayout`, el `<aside>` lateral (`z-40`) siempre debe estar por encima del `<header>` superior (`z-30`) para evitar que el fondo del encabezado tape el botón flotante de colapso (`-right-3`).

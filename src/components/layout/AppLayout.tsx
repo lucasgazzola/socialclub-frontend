@@ -453,7 +453,7 @@ export function AppLayout() {
       {/* Contenedor Principal: Top Header + Contenido de Ruta */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Header Bar estilo Apex */}
-        <header className="relative z-40 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/90 px-8 backdrop-blur-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
+        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/90 px-8 backdrop-blur-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
           <div className="flex items-center gap-3">
             <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
               {tituloActual}
