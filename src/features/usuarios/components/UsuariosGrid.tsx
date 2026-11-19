@@ -1,7 +1,9 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, MailWarning, Pencil, UserCheck, UserMinus } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { ArrowDown, ArrowUp, ArrowUpDown, Eye, MailWarning, Pencil, UserCheck, UserMinus } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
 import { formatearDni } from '@/lib/utils/dni';
+import { ROUTES } from '@/routes/paths';
 import type { CriterioOrden, SentidoOrden, Usuario } from '../types';
 
 function iniciales(usuario: Usuario): string {
@@ -104,6 +106,7 @@ export function UsuariosGrid({
   onCambiarEstado,
   onReenviarVerificacion,
 }: UsuariosGridProps) {
+  const enRouter = useInRouterContext();
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
       <div className="overflow-x-auto">
@@ -174,22 +177,50 @@ export function UsuariosGrid({
                   )}
                 >
                   <td className="px-5 py-3.5 font-medium text-slate-900">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                          usuario.activo
-                            ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
-                            : 'bg-slate-100 text-slate-400 ring-1 ring-slate-200',
-                        )}
+                    {enRouter ? (
+                      <Link
+                        to={ROUTES.detalleUsuario(usuario.id)}
+                        className="group flex min-w-0 items-center gap-3 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50"
                       >
-                        {iniciales(usuario)}
-                      </span>
-                      <span className="truncate text-sm font-medium text-slate-900" title={nombreCompleto}>
-                        {nombreCompleto}
-                      </span>
-                    </div>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-transform duration-150 group-hover:scale-105',
+                            usuario.activo
+                              ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
+                              : 'bg-slate-100 text-slate-400 ring-1 ring-slate-200',
+                          )}
+                        >
+                          {iniciales(usuario)}
+                        </span>
+                        <span
+                          className="truncate text-sm font-medium text-slate-900 transition-colors group-hover:text-brand-700 group-hover:underline"
+                          title={nombreCompleto}
+                        >
+                          {nombreCompleto}
+                        </span>
+                      </Link>
+                    ) : (
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                            usuario.activo
+                              ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
+                              : 'bg-slate-100 text-slate-400 ring-1 ring-slate-200',
+                          )}
+                        >
+                          {iniciales(usuario)}
+                        </span>
+                        <span
+                          className="truncate text-sm font-medium text-slate-900"
+                          title={nombreCompleto}
+                        >
+                          {nombreCompleto}
+                        </span>
+                      </div>
+                    )}
                   </td>
                   <td className="px-5 py-3.5 font-mono text-xs text-slate-600 tabular-nums">
                     {formatearDni(usuario.dni, 'Sin dato')}
@@ -250,6 +281,14 @@ export function UsuariosGrid({
                           <MailWarning size={14} className="shrink-0" />
                           Reenviar enlace
                         </Button>
+                      )}
+                      {enRouter && (
+                        <Link to={ROUTES.detalleUsuario(usuario.id)} tabIndex={-1}>
+                          <Button variant="ghost" size="sm">
+                            <Eye size={14} className="shrink-0" />
+                            Ver
+                          </Button>
+                        </Link>
                       )}
                       <Button variant="ghost" size="sm" onClick={() => onEditar(usuario)}>
                         <Pencil size={14} className="shrink-0" />
