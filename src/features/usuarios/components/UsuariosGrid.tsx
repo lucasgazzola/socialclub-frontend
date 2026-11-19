@@ -194,7 +194,7 @@ export function UsuariosGrid({
                           {iniciales(usuario)}
                         </span>
                         <span
-                          className="truncate text-sm font-medium text-slate-900 transition-colors group-hover:text-brand-700 group-hover:underline"
+                          className="truncate text-sm font-medium text-slate-900 transition-colors group-hover:text-brand-700"
                           title={nombreCompleto}
                         >
                           {nombreCompleto}
