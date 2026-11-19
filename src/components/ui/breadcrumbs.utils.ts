@@ -43,6 +43,10 @@ export interface RutaDinamica {
 
 export const RUTAS_DINAMICAS: RutaDinamica[] = [
   {
+    pattern: /^\/admin\/usuarios\/(\d+)$/,
+    getMeta: () => ({ label: 'Detalle de usuario', parent: ROUTES.usuarios }),
+  },
+  {
     pattern: /^\/admin\/disciplinas\/([^/]+)\/categorias$/,
     getMeta: () => ({ label: 'Categorías', parent: ROUTES.disciplinas }),
   },

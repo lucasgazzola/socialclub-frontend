@@ -11,6 +11,7 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { DashboardGestionPage } from '@/features/dashboard/pages/DashboardGestionPage';
 import { SociosPage } from '@/features/socios/pages/SociosPage';
 import { UsuariosPage } from '@/features/usuarios/pages/UsuariosPage';
+import { UsuarioDetallePage } from '@/features/usuarios/pages/UsuarioDetallePage';
 import { CuotasPage } from '@/features/cuotas/pages/CuotasPage';
 import { CuotasHubPage } from '@/features/cuotas/pages/CuotasHubPage';
 import { CuotaSocialPage } from '@/features/cuota-social/pages/CuotaSocialPage';
@@ -114,8 +115,48 @@ export function AppRouter() {
             <Route path="entradas/validar" element={<ValidarAccesoPage />} />
           </Route>
 
-          <Route element={<ProtectedRoute rolesPermitidos={['ADMIN']} />}>
+          <Route
+            element={
+              <ProtectedRoute
+                rolesPermitidos={['ADMIN']}
+                permisosRequeridos={['usuarios:ver']}
+              />
+            }
+          >
             <Route path="usuarios" element={<UsuariosPage />} />
+            <Route path="usuarios/:id" element={<UsuarioDetallePage />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                rolesPermitidos={['ADMIN']}
+                permisosRequeridos={['auditoria:ver']}
+              />
+            }
+          >
+            <Route path="auditoria" element={<AuditoriaPage />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                rolesPermitidos={['ADMIN']}
+                permisosRequeridos={['tareas:ejecutar']}
+              />
+            }
+          >
+            <Route path="tareas" element={<TareasPage />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                rolesPermitidos={['ADMIN']}
+                permisosRequeridos={['cuotas:configurar']}
+              />
+            }
+          >
             <Route path="cuotas" element={<CuotasHubPage />} />
             <Route path="cuotas/deportiva" element={<CuotasPage />} />
             <Route path="cuotas/social" element={<CuotaSocialPage />} />
@@ -123,8 +164,6 @@ export function AppRouter() {
               path="cuotas/social/:id/editar"
               element={<RedirigirAEdicion a={ROUTES.editarCuotaSocial} />}
             />
-            <Route path="auditoria" element={<AuditoriaPage />} />
-            <Route path="tareas" element={<TareasPage />} />
           </Route>
 
           {/* Participantes (US-08): ADMIN, COLABORADOR y DELEGADO (US-07: el delegado da de baja). */}

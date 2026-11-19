@@ -58,6 +58,8 @@ export const ROUTES = {
   cuotaSocial: `${ADMIN}/cuotas/social`,
   editarCuotaSocial: (id: number) => `${ADMIN}/cuotas/social?editar=${id}`,
   usuarios: `${ADMIN}/usuarios`,
+  /** Decisión 0011: vista de detalle, cuenta y permisos efectivos del usuario. */
+  detalleUsuario: (id: number) => `${ADMIN}/usuarios/${id}`,
   /** Alta y edición de eventos. */
   eventosAdmin: `${ADMIN}/eventos`,
   auditoria: `${ADMIN}/auditoria`,

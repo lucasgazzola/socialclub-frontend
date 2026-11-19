@@ -44,6 +44,8 @@ export interface UsuarioAutenticado {
   nombre?: string;
   apellido?: string;
   roles: RolNombre[];
+  /** Decisión 0011: permisos efectivos resueltos en vivo desde /auth/me (roles + overrides). */
+  permisos?: string[];
   /** Si el usuario ya se hizo socio, su ficha; si no, null/undefined. */
   persona?: PersonaDeUsuario | null;
 }

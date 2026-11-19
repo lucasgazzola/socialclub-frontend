@@ -27,6 +27,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Breadcrumbs, ClubLogo } from '@/components/ui';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RolNombre } from '@/features/auth/types';
+import { tieneAcceso } from '@/features/auth/utils/permisos';
 import { NotificacionesBell } from '@/features/documentacion/components/NotificacionesBell';
 import {
   useAlertasDocumentacion,
@@ -40,6 +41,8 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   roles?: RolNombre[];
+  /** Decisión 0011: permiso efectivo que habilita este ítem en el menú lateral. */
+  permiso?: string;
   /** Si está activo, el ítem solo se muestra cuando el usuario NO tiene membresía activa. */
   soloSinMembresia?: boolean;
   /** Roles para los que el ítem no se muestra. */
@@ -63,96 +66,150 @@ const navSections: NavSection[] = [
         label: 'Dashboard',
         icon: BarChart3,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'dashboard:ver',
       },
       {
         to: ROUTES.notificaciones,
         label: 'Notificaciones',
         icon: Bell,
         roles: ['ADMIN', 'DELEGADO'],
+        permiso: 'documentacion:revisar',
       },
     ],
   },
   {
     title: 'Gestión Social',
     items: [
-      { to: ROUTES.socios, label: 'Socios', icon: Users, roles: ['ADMIN', 'COLABORADOR'] },
+      {
+        to: ROUTES.socios,
+        label: 'Socios',
+        icon: Users,
+        roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'socios:ver',
+      },
       {
         to: ROUTES.participantes,
         label: 'Participantes',
         icon: UserRound,
         roles: ['ADMIN', 'COLABORADOR', 'DELEGADO'],
+        permiso: 'inscripciones:ver',
       },
       {
         to: ROUTES.solicitudesInscripcion,
         label: 'Solicitudes de inscripción',
         icon: ClipboardList,
         roles: ['ADMIN', 'DELEGADO'],
+        permiso: 'inscripciones:gestionar',
       },
-      { to: ROUTES.disciplinas, label: 'Disciplinas', icon: Dumbbell, roles: ['ADMIN', 'COLABORADOR'] },
+      {
+        to: ROUTES.disciplinas,
+        label: 'Disciplinas',
+        icon: Dumbbell,
+        roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'disciplinas:ver',
+      },
     ],
   },
   {
     title: 'Operaciones',
     items: [
       { to: ROUTES.eventosAdmin, label: 'Eventos', icon: CalendarDays },
-      { to: ROUTES.validarAcceso, label: 'Validar QR', icon: QrCode, roles: ['ADMIN', 'COLABORADOR'] },
+      {
+        to: ROUTES.validarAcceso,
+        label: 'Validar QR',
+        icon: QrCode,
+        roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'entradas:validar',
+      },
       {
         to: ROUTES.solicitudesReserva,
         label: 'Solicitudes de reserva',
         icon: CalendarCheck2,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'reservas:gestionar',
       },
       {
         to: ROUTES.espacios,
         label: 'Espacios físicos',
         icon: Building2,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'espacios:gestionar',
       },
-      { to: ROUTES.cuotas, label: 'Cuotas', icon: Coins, roles: ['ADMIN'] },
+      {
+        to: ROUTES.cuotas,
+        label: 'Cuotas',
+        icon: Coins,
+        roles: ['ADMIN'],
+        permiso: 'cuotas:configurar',
+      },
       {
         to: ROUTES.cobrarCuotaDeportiva,
         label: 'Cobrar cuota deportiva',
         icon: CreditCard,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'cuotas:cobrar',
       },
       {
         to: ROUTES.historialCuotaDeportiva,
         label: 'Historial deportivo',
         icon: ClipboardList,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'cuotas:cobrar',
       },
       {
         to: ROUTES.morososCuotaSocial,
         label: 'Morosos cuota social',
         icon: Coins,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'cuotas:cobrar',
       },
       {
         to: ROUTES.morososCuotaDeportiva,
         label: 'Morosos cuota deportiva',
         icon: Coins,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'cuotas:cobrar',
       },
       {
         to: ROUTES.estadoFinanciero,
         label: 'Estado financiero',
         icon: ChartColumn,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'reportes:ver',
       },
       {
         to: ROUTES.reporteAsistencia,
         label: 'Asistencia a eventos',
         icon: BarChart3,
         roles: ['ADMIN', 'COLABORADOR'],
+        permiso: 'reportes:ver',
       },
     ],
   },
   {
     title: 'Administración',
     items: [
-      { to: ROUTES.usuarios, label: 'Usuarios', icon: ShieldCheck, roles: ['ADMIN'] },
-      { to: ROUTES.auditoria, label: 'Auditoría', icon: ClipboardList, roles: ['ADMIN'] },
-      { to: ROUTES.tareas, label: 'Tareas automáticas', icon: Timer, roles: ['ADMIN'] },
+      {
+        to: ROUTES.usuarios,
+        label: 'Usuarios',
+        icon: ShieldCheck,
+        roles: ['ADMIN'],
+        permiso: 'usuarios:ver',
+      },
+      {
+        to: ROUTES.auditoria,
+        label: 'Auditoría',
+        icon: ClipboardList,
+        roles: ['ADMIN'],
+        permiso: 'auditoria:ver',
+      },
+      {
+        to: ROUTES.tareas,
+        label: 'Tareas automáticas',
+        icon: Timer,
+        roles: ['ADMIN'],
+        permiso: 'tareas:ejecutar',
+      },
     ],
   },
 ];
@@ -252,7 +309,7 @@ export function AppLayout() {
     usuario?.persona?.membresias && usuario.persona.membresias.length > 0,
   );
 
-  // Filtrar secciones y sus ítems visibles según roles y membresía
+  // Filtrar secciones y sus ítems visibles según permisos efectivos (o roles de respaldo) y membresía
   const seccionesVisibles = navSections
     .map((seccion) => ({
       ...seccion,
@@ -261,7 +318,11 @@ export function AppLayout() {
           (!item.soloSinMembresia || !tieneMembresia) &&
           !item.ocultarParaRoles?.some((rol) => usuario?.roles.includes(rol)) &&
           (!item.soloSocioOExSocio || esOFueSocio) &&
-          (!item.roles || item.roles.some((rol) => usuario?.roles.includes(rol))),
+          ((!item.roles && !item.permiso) ||
+            tieneAcceso(usuario, {
+              permisos: item.permiso ? [item.permiso] : undefined,
+              rolesRespaldo: item.roles,
+            })),
       ),
     }))
     .filter((seccion) => seccion.items.length > 0);
@@ -273,6 +334,7 @@ export function AppLayout() {
 
   const tituloActual =
     ROUTE_TITLES[location.pathname] ??
+    (/^\/admin\/usuarios\/\d+$/.test(location.pathname) ? 'Detalle de Usuario' : undefined) ??
     seccionesVisibles
       .flatMap((s) => s.items)
       .find((i) => i.to === location.pathname)?.label ??

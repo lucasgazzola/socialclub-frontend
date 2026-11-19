@@ -2,11 +2,14 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { FullScreenLoader } from '@/components/ui';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RolNombre } from '@/features/auth/types';
+import { tieneAcceso } from '@/features/auth/utils/permisos';
 import { ROUTES, esDeGestion } from './paths';
 
 interface ProtectedRouteProps {
   /** Si se indica, además de estar autenticado el usuario debe tener uno de estos roles. */
   rolesPermitidos?: RolNombre[];
+  /** Decisión 0011: si el backend expone permisos efectivos, autoriza por permiso real. */
+  permisosRequeridos?: string[];
   /**
    * TASK-60: el panel es solo para la gestión del club. Quien no tiene un rol de
    * gestión va a Mi club en lugar de ver «sin permisos».
@@ -15,11 +18,15 @@ interface ProtectedRouteProps {
 }
 
 /**
- * Guarda de rutas: exige sesión activa y, opcionalmente, un rol (RNF06).
+ * Guarda de rutas: exige sesión activa y, opcionalmente, roles o permisos efectivos (RNF06).
  * Mientras se verifica la sesión muestra un loader para evitar parpadeos.
  * Sin sesión manda al login recordando la ruta pedida, para volver después.
  */
-export function ProtectedRoute({ rolesPermitidos, soloGestion = false }: ProtectedRouteProps) {
+export function ProtectedRoute({
+  rolesPermitidos,
+  permisosRequeridos,
+  soloGestion = false,
+}: ProtectedRouteProps) {
   const { usuario, cargando } = useAuth();
   const location = useLocation();
 
@@ -41,7 +48,13 @@ export function ProtectedRoute({ rolesPermitidos, soloGestion = false }: Protect
     return <Navigate to={ROUTES.miClub} replace />;
   }
 
-  if (rolesPermitidos && !rolesPermitidos.some((rol) => usuario.roles.includes(rol))) {
+  if (
+    (rolesPermitidos || permisosRequeridos) &&
+    !tieneAcceso(usuario, {
+      permisos: permisosRequeridos,
+      rolesRespaldo: rolesPermitidos,
+    })
+  ) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-center text-slate-500">
         No tenés permisos para acceder a esta sección.
