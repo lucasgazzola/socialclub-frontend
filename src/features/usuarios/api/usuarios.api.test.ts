@@ -84,4 +84,30 @@ describe('usuariosApi', () => {
     expect(apiClient.patch).toHaveBeenCalledWith('/usuarios/2/activar');
     expect(res).toEqual({ id: 2 });
   });
+
+  it('listarCatalogoPermisos() envía get a /usuarios/permisos/catalogo', async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce({ data: [{ id: 1, codigo: 'usuarios:ver' }] });
+    const res = await usuariosApi.listarCatalogoPermisos();
+    expect(apiClient.get).toHaveBeenCalledWith('/usuarios/permisos/catalogo');
+    expect(res).toEqual([{ id: 1, codigo: 'usuarios:ver' }]);
+  });
+
+  it('actualizarPermisos() envía patch a /usuarios/:id/permisos', async () => {
+    const payload = { cambios: [{ codigo: 'reportes:ver', concedido: true }] };
+    vi.mocked(apiClient.patch).mockResolvedValueOnce({
+      data: { permisos: [], resumenPermisos: { total: 1, concedidos: 1, personalizados: 1 } },
+    });
+    const res = await usuariosApi.actualizarPermisos(5, payload);
+    expect(apiClient.patch).toHaveBeenCalledWith('/usuarios/5/permisos', payload);
+    expect(res.resumenPermisos.personalizados).toBe(1);
+  });
+
+  it('restablecerPermisos() envía delete a /usuarios/:id/permisos', async () => {
+    vi.mocked(apiClient.delete).mockResolvedValueOnce({
+      data: { permisos: [], resumenPermisos: { total: 1, concedidos: 0, personalizados: 0 } },
+    });
+    const res = await usuariosApi.restablecerPermisos(5);
+    expect(apiClient.delete).toHaveBeenCalledWith('/usuarios/5/permisos');
+    expect(res.resumenPermisos.personalizados).toBe(0);
+  });
 });
