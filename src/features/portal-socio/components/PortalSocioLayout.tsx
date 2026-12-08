@@ -502,8 +502,8 @@ export function PortalSocioLayout() {
       data-tono={tono}
       className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-[var(--portal-text-primary)] flex flex-col"
     >
-      {/* Móvil (<lg): sin barra sólida, solo escudo + nombre y ☰ al bajar. Desktop (lg+): barra intacta. */}
-      <header className="sticky top-0 z-40 h-16 bg-gradient-to-b from-[var(--portal-surface-0)] via-[var(--portal-surface-0)]/85 to-transparent lg:bg-none lg:bg-[var(--portal-surface-0)]/95 lg:backdrop-blur-md">
+      {/* Móvil (<lg): fluye con el scroll como River ID (desaparece al bajar). Desktop (lg+): sticky intacto. */}
+      <header className="relative z-40 h-16 bg-[var(--portal-surface-0)] lg:sticky lg:top-0 lg:bg-[var(--portal-surface-0)]/95 lg:backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <NavLink
             to={ROUTES.miClub}

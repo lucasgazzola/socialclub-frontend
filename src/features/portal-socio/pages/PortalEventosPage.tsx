@@ -7,6 +7,7 @@ import {
   ChevronRight,
   MapPin,
   Search,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { FiltrarEventosParams } from '@/features/eventos/api/eventos.api';
 import {
@@ -100,6 +101,7 @@ export function PortalEventosPage() {
   const [fechaHasta, setFechaHasta] = useState('');
   const [ordenar, setOrdenar] = useState<FiltrarEventosParams['ordenar']>('fecha');
   const [estado, setEstado] = useState<EstadoEventoBackend | ''>('');
+  const [filtrosMovilAbiertos, setFiltrosMovilAbiertos] = useState(false);
 
   const params: FiltrarEventosParams = {
     pagina,
@@ -116,9 +118,13 @@ export function PortalEventosPage() {
   const total = paginado?.total ?? 0;
   const eventos = paginado?.items ?? [];
 
-  const tieneFiltrosActivos = Boolean(
-    search || fechaDesde || fechaHasta || estado || ordenar !== 'fecha',
-  );
+  const cantidadFiltrosAvanzados =
+    (fechaDesde ? 1 : 0) +
+    (fechaHasta ? 1 : 0) +
+    (estado ? 1 : 0) +
+    (ordenar !== 'fecha' ? 1 : 0);
+
+  const tieneFiltrosActivos = Boolean(search || cantidadFiltrosAvanzados > 0);
 
   function limpiarFiltros() {
     setSearch('');
@@ -136,12 +142,124 @@ export function PortalEventosPage() {
         summary="Los próximos aparecen primero. Podés acotar por estado o por fecha."
       />
 
-      <PortalSurface className="p-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <PortalSurface className="p-3.5 sm:p-4">
+        {/* Móvil (<sm): buscador + botón Filtros en una sola línea para que el primer evento se vea arriba del pliegue */}
+        <div className="space-y-3 sm:hidden">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-3 top-3 text-[var(--portal-text-muted)]"
+                aria-hidden="true"
+              />
+              <PortalFieldInput
+                id="buscar-evento-movil"
+                value={search}
+                placeholder="Buscar evento o sede…"
+                className="pl-9"
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPagina(1);
+                }}
+              />
+            </div>
+
+            <PortalButton
+              type="button"
+              variant="secondary"
+              aria-expanded={filtrosMovilAbiertos}
+              aria-controls="filtros-eventos-movil"
+              onClick={() => setFiltrosMovilAbiertos((prev) => !prev)}
+              className="shrink-0 gap-1.5 px-3"
+            >
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>Filtros</span>
+              {cantidadFiltrosAvanzados > 0 && (
+                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--portal-accent)] px-1 text-[10px] font-semibold text-white tabular-nums">
+                  {cantidadFiltrosAvanzados}
+                </span>
+              )}
+            </PortalButton>
+          </div>
+
+          {filtrosMovilAbiertos && (
+            <div
+              id="filtros-eventos-movil"
+              className="portal-accordion-panel space-y-3 border-t border-[var(--portal-border-subtle)] pt-3"
+            >
+              <div className="grid grid-cols-2 gap-2.5">
+                <PortalFieldInput
+                  id="evento-desde-movil"
+                  type="date"
+                  label="Desde"
+                  value={fechaDesde}
+                  onChange={(e) => {
+                    setFechaDesde(e.target.value);
+                    setPagina(1);
+                  }}
+                />
+                <PortalFieldInput
+                  id="evento-hasta-movil"
+                  type="date"
+                  label="Hasta"
+                  value={fechaHasta}
+                  onChange={(e) => {
+                    setFechaHasta(e.target.value);
+                    setPagina(1);
+                  }}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <PortalFieldSelect
+                  id="estado-evento-movil"
+                  label="Estado"
+                  value={estado}
+                  onChange={(e) => {
+                    setEstado(e.target.value as EstadoEventoBackend | '');
+                    setPagina(1);
+                  }}
+                  options={[
+                    { value: '', label: 'Todos' },
+                    { value: 'PUBLICADO', label: 'Publicados' },
+                    { value: 'FINALIZADO', label: 'Finalizados' },
+                    { value: 'CANCELADO', label: 'Cancelados' },
+                  ]}
+                />
+                <PortalFieldSelect
+                  id="ordenar-evento-movil"
+                  label="Ordenar"
+                  value={ordenar}
+                  onChange={(e) => {
+                    setOrdenar(e.target.value as FiltrarEventosParams['ordenar']);
+                    setPagina(1);
+                  }}
+                  options={[
+                    { value: 'fecha', label: 'Más próximos' },
+                    { value: 'nombre', label: 'Alfabético (A-Z)' },
+                    { value: 'precio', label: 'Menor precio' },
+                  ]}
+                />
+              </div>
+
+              {tieneFiltrosActivos && (
+                <div className="flex justify-end">
+                  <PortalButton variant="ghost" size="sm" onClick={limpiarFiltros}>
+                    Limpiar filtros
+                  </PortalButton>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Tablet y Desktop (sm+): barra completa en grilla */}
+        <div className="hidden grid-cols-2 gap-3 sm:grid lg:grid-cols-5">
           <div className="relative">
             <Search
               size={14}
               className="pointer-events-none absolute left-3 top-3 text-[var(--portal-text-muted)]"
+              aria-hidden="true"
             />
             <PortalFieldInput
               id="buscar-evento"
@@ -257,7 +375,7 @@ export function PortalEventosPage() {
                 <PortalSurface
                   key={evento.id}
                   data-testid={`evento-card-${evento.id}`}
-                  className={`group relative flex w-full max-w-[306px] flex-col justify-between overflow-hidden hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] ${
+                  className={`group relative flex w-full flex-col justify-between overflow-hidden hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] md:max-w-[306px] ${
                     habilitadoComprar ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >
@@ -332,7 +450,7 @@ export function PortalEventosPage() {
                           {habilitadoComprar ? (
                             <Link
                               to={ROUTES.comprarEntradas(evento.id)}
-                              className="inline-flex h-8 items-center justify-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-3.5 text-xs font-medium text-white transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.97]"
+                              className="inline-flex h-9 items-center justify-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-4 text-xs font-medium text-white transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.97] sm:h-8 sm:px-3.5"
                             >
                               Comprar
                             </Link>
@@ -341,7 +459,7 @@ export function PortalEventosPage() {
                               type="button"
                               disabled
                               aria-disabled="true"
-                              className="inline-flex h-8 cursor-not-allowed items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] px-3.5 text-xs font-medium text-[var(--portal-text-muted)] opacity-75"
+                              className="inline-flex h-9 cursor-not-allowed items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] px-4 text-xs font-medium text-[var(--portal-text-muted)] opacity-75 sm:h-8 sm:px-3.5"
                             >
                               Comprar
                             </button>
@@ -356,7 +474,7 @@ export function PortalEventosPage() {
           </div>
 
           {totalPaginas > 1 && (
-            <div className="flex items-center justify-between pt-2 text-xs text-[var(--portal-text-muted)]">
+            <div className="flex flex-col gap-3 pt-2 text-xs text-[var(--portal-text-muted)] sm:flex-row sm:items-center sm:justify-between">
               <span className="tabular-nums">
                 Página {pagina} de {totalPaginas} · {total} eventos
               </span>

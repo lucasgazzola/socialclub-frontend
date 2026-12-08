@@ -65,8 +65,8 @@ describe('PortalEventosPage', () => {
     expect(within(card).getByText('Peña de socios')).toBeInTheDocument();
     expect(within(card).getByText('Salón social')).toBeInTheDocument();
 
-    // Mantiene la card acotada (max-w-[306px], 304px CSS / ~380px físicos al 125%) edge-to-edge
-    expect(card).toHaveClass('max-w-[306px]');
+    // En móvil ocupa el 100% del ancho y en desktop mantiene la card acotada (md:max-w-[306px])
+    expect(card).toHaveClass('w-full', 'md:max-w-[306px]');
     const shieldImg = within(card).getByAltText(/Escudo/);
     expect(shieldImg).toBeInTheDocument();
     expect(shieldImg.closest('.aspect-square')).toHaveClass('aspect-square', 'w-full');
