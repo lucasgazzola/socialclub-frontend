@@ -1,14 +1,16 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, CheckCircle2, ChevronDown, CreditCard, Dumbbell, Minus } from 'lucide-react';
+import { Check, CheckCircle2, ChevronDown, CreditCard, Dumbbell, History, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useMiHistorialDeportivo } from '@/features/pagos/hooks/useMiHistorialDeportivo';
 import {
   useIniciarPagoDeportivo,
   useMisCuotasDeportivas,
 } from '@/features/pagos/hooks/useMisCuotasDeportivas';
 import type { CuotaDeportivaPendiente } from '@/features/pagos/types';
 import { irAPagar } from '@/features/pasarela/hooks/usePasarela';
+import { etiquetaMetodoPago } from '@/features/pasarela/types';
 import { ROUTES } from '@/routes/paths';
 import { cn } from '@/lib/utils/cn';
 import { PortalConfirmarPagoModal } from '../components/PortalModals';
@@ -146,14 +148,28 @@ export function PortalCuotasDeportivasPage() {
   } = useMisCuotasDeportivas({
     enabled: esOFueSocio || participa,
   });
+  const {
+    data: historialDeportivo,
+    isLoading: isLoadingHistorialDeportivo,
+  } = useMiHistorialDeportivo({
+    enabled: esOFueSocio || participa,
+  });
   const iniciarPagoDeportivo = useIniciarPagoDeportivo();
 
+  const [activeTab, setActiveTab] = useState<'pendientes' | 'historial'>('pendientes');
   const [selectedDeportivas, setSelectedDeportivas] = useState<string[]>([]);
   const [openOverrides, setOpenOverrides] = useState<Record<string, boolean>>({});
   const [showAllGrupos, setShowAllGrupos] = useState<Record<string, boolean>>({});
   const [isModalDeportivoOpen, setIsModalDeportivoOpen] = useState(false);
 
   const todasCrudas = deportivas?.cuotasPendientes ?? [];
+  const historialPagos = useMemo(
+    () =>
+      [...(historialDeportivo?.pagos ?? [])].sort(
+        (a, b) => new Date(b.fechaPago).getTime() - new Date(a.fechaPago).getTime(),
+      ),
+    [historialDeportivo?.pagos],
+  );
   const cuotasDeportivas = useMemo(
     () =>
       todasCrudas
@@ -339,16 +355,18 @@ export function PortalCuotasDeportivasPage() {
         }}
       />
 
-      <PortalSegmentedSwitch<'pendientes'>
+      <PortalSegmentedSwitch<'pendientes' | 'historial'>
         ariaLabel="Secciones de cuota deportiva"
-        value="pendientes"
-        onChange={() => {}}
+        value={activeTab}
+        onChange={setActiveTab}
         tabs={[
           { value: 'pendientes', label: 'Cuotas pendientes', count: cuotasDeportivas.length },
+          { value: 'historial', label: 'Historial de pagos', count: historialPagos.length },
         ]}
       />
 
-      {cuotasDeportivas.length === 0 ? (
+      {activeTab === 'pendientes' ? (
+        cuotasDeportivas.length === 0 ? (
         <PortalEmptyState
           icon={<CheckCircle2 size={20} className="text-emerald-400" />}
           title="No tenés cuotas deportivas pendientes"
@@ -595,6 +613,47 @@ export function PortalCuotasDeportivasPage() {
             )}
           </div>
         </div>
+      )
+      ) : isLoadingHistorialDeportivo ? (
+        <div className="flex h-44 items-center justify-center">
+          <PortalSpinner />
+        </div>
+      ) : historialPagos.length === 0 ? (
+        <PortalEmptyState
+          icon={<History size={20} />}
+          title="Sin pagos registrados"
+          description="Cuando abones una cuota deportiva online o en secretaría, verás el comprobante en esta lista."
+        />
+      ) : (
+        <PortalSurface className="divide-y divide-[var(--portal-border-subtle)] overflow-hidden">
+          {historialPagos.map((pago) => (
+            <div
+              key={pago.id}
+              className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 hover:bg-white/[0.02]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-xs font-semibold text-white tabular-nums">
+                  {pago.periodo.slice(5)}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white tabular-nums">
+                    {pago.disciplinaNombre} · {formatearPeriodo(pago.periodo)}
+                  </p>
+                  <p className="text-xs text-[var(--portal-text-secondary)] tabular-nums">
+                    Abonada el {new Date(pago.fechaPago).toLocaleDateString('es-AR')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <PortalTag tone="neutral">{etiquetaMetodoPago(pago.metodoPago)}</PortalTag>
+                <span className="min-w-[88px] text-right text-sm font-semibold text-white tabular-nums">
+                  ${pago.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+          ))}
+        </PortalSurface>
       )}
 
       <PortalConfirmarPagoModal

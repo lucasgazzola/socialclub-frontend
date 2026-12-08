@@ -75,6 +75,7 @@ export function VerificarEmailPage() {
   const irAlLogin = (
     <Link
       to={ROUTES.login}
+      state={{ desdeVerificacion: true }}
       className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--portal-surface-0)]"
     >
       Ir a iniciar sesión

@@ -15,6 +15,7 @@ vi.mock('react-router-dom', async () => {
 });
 
 const mockDeportivas = vi.fn();
+const mockHistorialDeportivo = vi.fn();
 const mockIniciarDeportivo = vi.fn();
 
 const socio = { id: 1, persona: { id: 10, membresias: [{ id: 1, activo: true }] } };
@@ -26,6 +27,9 @@ vi.mock('@/features/auth/hooks/useAuth', () => ({
 vi.mock('@/features/pagos/hooks/useMisCuotasDeportivas', () => ({
   useMisCuotasDeportivas: (opciones?: { enabled?: boolean }) => mockDeportivas(opciones),
   useIniciarPagoDeportivo: () => ({ mutateAsync: mockIniciarDeportivo, isPending: false }),
+}));
+vi.mock('@/features/pagos/hooks/useMiHistorialDeportivo', () => ({
+  useMiHistorialDeportivo: (opciones?: { enabled?: boolean }) => mockHistorialDeportivo(opciones),
 }));
 vi.mock('@/features/pasarela/hooks/usePasarela', () => ({ irAPagar: vi.fn() }));
 
@@ -41,6 +45,7 @@ describe('PortalCuotasDeportivasPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockUsuario = socio;
+    mockHistorialDeportivo.mockReturnValue({ data: { pagos: [] }, isLoading: false });
   });
 
   it('muestra estado vacío con link a Disciplinas cuando no tiene inscripciones', async () => {
@@ -321,5 +326,40 @@ describe('PortalCuotasDeportivasPage', () => {
     await user.keyboard(' ');
     expect(toggleNatacion).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Agosto 2026')).not.toBeInTheDocument();
+  });
+
+  it('muestra el historial de cuotas deportivas abonadas al cambiar a la pestaña Historial de pagos', async () => {
+    const user = userEvent.setup();
+    mockDeportivas.mockReturnValue({
+      data: { cuotasPendientes: [] },
+      isLoading: false,
+      isError: false,
+    });
+    mockHistorialDeportivo.mockReturnValue({
+      data: {
+        pagos: [
+          {
+            id: 41,
+            disciplinaId: 3,
+            disciplinaNombre: 'Fútbol',
+            periodo: '2026-09',
+            monto: 12000,
+            fechaPago: '2026-09-10T12:00:00Z',
+            metodoPago: 'MERCADO_PAGO',
+            registradoPor: null,
+          },
+        ],
+      },
+      isLoading: false,
+    });
+
+    renderWithProviders(<PortalCuotasDeportivasPage />);
+
+    const tabHistorial = screen.getByRole('tab', { name: /Historial de pagos/i });
+    expect(tabHistorial).toHaveTextContent('1');
+    await user.click(tabHistorial);
+
+    expect(screen.getByText('Fútbol · Septiembre 2026')).toBeInTheDocument();
+    expect(screen.getByText('$12.000,00')).toBeInTheDocument();
   });
 });
