@@ -19,6 +19,7 @@ vi.mock('../schemas', () => {
     fechaNacimiento: z.string().optional(),
     email: z.string().min(1, 'El email es obligatorio').email('El formato de email no es válido'),
     telefono: z.string().optional(),
+    genero: z.string().optional(),
     categoriaId: z.number().int().optional(),
     confirmarEmail: z.string().optional(),
   });
@@ -48,10 +49,7 @@ vi.mock('@/components/ui', async () => ({
     </div>
   ),
   Select: ({ id, children, ...props }: { id: string; children?: ReactNode } & React.InputHTMLAttributes<HTMLSelectElement>) => (
-    <div>
-      <label htmlFor={id}>Categoría</label>
-      <select id={id} {...props}>{children}</select>
-    </div>
+    <select id={id} {...props}>{children}</select>
   ),
   Button: ({ children, ...props }: { children?: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button {...props}>{children}</button>
@@ -71,6 +69,7 @@ const datosValidos = {
   fechaNacimiento: '1990-01-01',
   email: 'juan.perez@example.com',
   telefono: '351 123 4567',
+  genero: 'MASCULINO' as const,
 };
 
 async function completarFormulario(
@@ -79,16 +78,19 @@ async function completarFormulario(
 ) {
   const datos = { ...datosValidos, ...overrides };
 
-  await user.type(screen.getByLabelText('Nombre'), datos.nombre);
-  await user.type(screen.getByLabelText('Apellido'), datos.apellido);
-  await user.type(screen.getByLabelText('DNI'), datos.dni);
+  await user.type(screen.getByLabelText('Nombre *'), datos.nombre);
+  await user.type(screen.getByLabelText('Apellido *'), datos.apellido);
+  await user.type(screen.getByLabelText('DNI *'), datos.dni);
   if (datos.fechaNacimiento) {
     // Se escribe como lo ve el usuario (dd/mm/aaaa); el formulario recibe ISO.
-    await user.type(screen.getByLabelText('Fecha de nacimiento'), datos.fechaNacimiento.split('-').reverse().join('/'));
+    await user.type(screen.getByLabelText('Fecha de nacimiento *'), datos.fechaNacimiento.split('-').reverse().join('/'));
   }
-  await user.type(screen.getByLabelText('Email'), datos.email);
+  await user.type(screen.getByLabelText('Email *'), datos.email);
   if (datos.telefono) {
-    await user.type(screen.getByLabelText('Teléfono'), datos.telefono);
+    await user.type(screen.getByLabelText('Teléfono *'), datos.telefono);
+  }
+  if (datos.genero) {
+    await user.selectOptions(screen.getByLabelText('Género *'), datos.genero);
   }
 }
 
@@ -104,10 +106,10 @@ describe('SocioForm', () => {
 
       render(<SocioForm onSubmit={onSubmit} submitLabel="Guardar" />);
 
-      expect(screen.getByLabelText('Categoría')).toBeInTheDocument();
+      expect(screen.getByLabelText('Categoría de socio *')).toBeInTheDocument();
 
       await completarFormulario(user);
-      await user.selectOptions(screen.getByLabelText('Categoría'), '2');
+      await user.selectOptions(screen.getByLabelText('Categoría de socio *'), '2');
       await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
       await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
@@ -150,10 +152,10 @@ describe('SocioForm', () => {
 
       render(<SocioForm onSubmit={onSubmit} submitLabel="Guardar" />);
 
-      // Dejamos "Nombre" vacío a propósito y completamos el resto
-      await user.type(screen.getByLabelText('Apellido'), datosValidos.apellido);
-      await user.type(screen.getByLabelText('DNI'), datosValidos.dni);
-      await user.type(screen.getByLabelText('Email'), datosValidos.email);
+      // Dejamos "Nombre *" vacío a propósito y completamos el resto
+      await user.type(screen.getByLabelText('Apellido *'), datosValidos.apellido);
+      await user.type(screen.getByLabelText('DNI *'), datosValidos.dni);
+      await user.type(screen.getByLabelText('Email *'), datosValidos.email);
       await user.click(screen.getByRole('button', { name: 'Guardar' }));
 
       expect(await screen.findByText('El nombre es obligatorio')).toBeInTheDocument();
@@ -195,7 +197,7 @@ describe('SocioForm', () => {
     it('en el alta muestra «Repetí el email» desde el principio', () => {
       render(<SocioForm onSubmit={vi.fn()} submitLabel="Crear socio" />);
 
-      expect(screen.getByLabelText('Repetí el email')).toBeInTheDocument();
+      expect(screen.getByLabelText('Repetí el email *')).toBeInTheDocument();
     });
 
     it('en la edición no lo pide mientras el email no cambie', () => {
@@ -203,11 +205,11 @@ describe('SocioForm', () => {
         <SocioForm
           onSubmit={vi.fn()}
           submitLabel="Guardar cambios"
-          defaultValues={{ ...datosValidos, email: 'juan@club.local' }}
+          defaultValues={{ ...datosValidos, email: 'juan@club.local', categoriaId: 1 }}
         />,
       );
 
-      expect(screen.queryByLabelText('Repetí el email')).not.toBeInTheDocument();
+      expect(screen.queryByLabelText('Repetí el email *')).not.toBeInTheDocument();
     });
   });
 });
