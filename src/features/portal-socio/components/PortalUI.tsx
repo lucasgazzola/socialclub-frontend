@@ -1,14 +1,19 @@
-import {
+﻿import {
   useEffect,
+  useId,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
+  type ChangeEvent,
   type HTMLAttributes,
   type InputHTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
-import { X, ChevronDown } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import logoPng from '@/assets/Logo SocialClub 2.png';
+import { CLUB } from '@/config/club';
 import { cn } from '@/lib/utils/cn';
 
 /**
@@ -25,17 +30,22 @@ export function PortalBrandLogo({
     <div
       style={{ width: size, height: size }}
       className={cn(
-        'relative flex shrink-0 select-none items-center justify-center overflow-hidden rounded-[2px] border border-blue-400/30 bg-blue-500/[0.10] p-0.5',
+        'relative flex shrink-0 select-none items-center justify-center',
         className,
       )}
     >
-      <img src={logoPng} alt="Logo SocialClub" className="h-full w-full object-contain" loading="eager" />
+      <img
+        src={logoPng}
+        alt={`Escudo ${CLUB.nombre}`}
+        className="h-full w-full object-contain drop-shadow-sm"
+        loading="eager"
+      />
     </div>
   );
 }
 
 /**
- * Indicador de carga propio del Portal de Socios con detalle azul.
+ * Indicador de carga propio del Portal de Socios.
  */
 export function PortalSpinner({ className }: { className?: string }) {
   return (
@@ -43,7 +53,7 @@ export function PortalSpinner({ className }: { className?: string }) {
       role="status"
       aria-label="Cargando"
       className={cn(
-        'inline-block h-6 w-6 animate-spin rounded-full border-2 border-slate-700 border-t-blue-400 motion-reduce:animate-none',
+        'inline-block h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-white/75 motion-reduce:animate-none',
         className,
       )}
     />
@@ -51,7 +61,7 @@ export function PortalSpinner({ className }: { className?: string }) {
 }
 
 /**
- * Cabecera limpia de vista del Portal de Socios (sin subtítulos plantilla admin).
+ * Cabecera limpia de vista del Portal de Socios separada únicamente por espacio.
  */
 export function PortalTitleBar({
   title,
@@ -63,15 +73,14 @@ export function PortalTitleBar({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-3 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className="mt-1.5 h-5 w-0.5 shrink-0 bg-blue-500" />
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-white sm:text-[26px]">
-            {title}
-          </h1>
-          {summary && <p className="mt-0.5 text-sm text-slate-400">{summary}</p>}
-        </div>
+    <header className="flex flex-col gap-3 pb-1 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--portal-text-primary)] sm:text-[26px]">
+          {title}
+        </h1>
+        {summary && (
+          <p className="mt-1 text-sm text-[var(--portal-text-secondary)]">{summary}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </header>
@@ -83,7 +92,7 @@ interface PortalSurfaceProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Superficie arquitectónica oscura con bordes afilados (2px) y detalles en azul eléctrico.
+ * Superficie oscura definida por jerarquía de elevación y bordes blancos neutros sutiles (sin degradados ni bordes de color).
  */
 export function PortalSurface({
   children,
@@ -94,11 +103,8 @@ export function PortalSurface({
   return (
     <div
       className={cn(
-        'rounded-[2px] border transition-[border-color,background-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-        variant === 'default' && 'border-white/[0.09] bg-[#070c16]',
-        variant === 'muted' && 'border-white/[0.07] bg-[#050912]',
-        variant === 'pass' &&
-          'border-blue-500/35 bg-gradient-to-br from-[#0b1830] via-[#070d1b] to-[#04070e] shadow-[0_20px_50px_-24px_rgba(37,99,235,0.5)]',
+        'rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+        variant === 'muted' ? 'bg-[var(--portal-surface-2)]' : 'bg-[var(--portal-surface-1)]',
         className,
       )}
       {...props}
@@ -124,19 +130,19 @@ export function PortalButton({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-[2px] font-medium select-none cursor-pointer',
-        'transition-[transform,background-color,border-color,color,box-shadow,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-        'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-45',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#03060c]',
+        'inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium select-none cursor-pointer',
+        'transition-[transform,background-color,border-color,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+        'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--portal-surface-0)]',
         size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         variant === 'primary' &&
-          'border border-blue-400/45 bg-blue-600 text-white shadow-[0_0_24px_-8px_rgba(37,99,235,0.75),inset_0_1px_0_rgba(255,255,255,0.2)] hover:border-blue-300/60 hover:bg-blue-500',
+          'border border-white/10 bg-[var(--portal-accent)] text-white hover:bg-[var(--portal-accent-hover)]',
         variant === 'secondary' &&
-          'border border-blue-400/25 bg-[#0c1424] text-slate-100 hover:border-blue-400/55 hover:bg-[#111d34] hover:text-white',
+          'border border-white/10 bg-transparent text-[var(--portal-text-primary)] hover:border-white/25 hover:bg-white/[0.06] hover:text-white',
         variant === 'ghost' &&
-          'border border-transparent bg-transparent text-slate-300 hover:bg-blue-500/[0.10] hover:text-blue-300',
+          'border border-transparent bg-transparent text-[var(--portal-text-secondary)] hover:bg-white/[0.05] hover:text-[var(--portal-text-primary)]',
         variant === 'danger' &&
-          'border border-rose-500/40 bg-rose-500/12 text-rose-300 hover:border-rose-400/55 hover:bg-rose-500/20 hover:text-rose-200',
+          'border border-rose-500/35 bg-[var(--portal-danger-bg)] text-[var(--portal-danger-text)] hover:border-rose-400/50 hover:bg-rose-500/22 hover:text-white',
         className,
       )}
       {...props}
@@ -145,7 +151,8 @@ export function PortalButton({
 }
 
 /**
- * Selector segmentado con geometría rectangular afilada y selección azul eléctrico.
+ * Pestañas subrayadas minimalistas sin caja contenedora ni acento rojo.
+ * Mantiene `role="tablist"`, `aria-selected` y navegación con teclado (flechas, Inicio/Fin).
  */
 export function PortalSegmentedSwitch<T extends string>({
   tabs,
@@ -158,37 +165,62 @@ export function PortalSegmentedSwitch<T extends string>({
   onChange: (next: T) => void;
   ariaLabel: string;
 }) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (tabs.length === 0) return;
+
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % tabs.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = tabs.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const targetTab = tabs[nextIndex];
+      onChange(targetTab.value);
+      tabRefs.current[nextIndex]?.focus();
+    }
+  };
+
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex flex-wrap items-center gap-1 rounded-[2px] border border-white/[0.10] bg-[#050912] p-1"
+      className="flex flex-wrap items-center gap-6 border-b border-[var(--portal-border-subtle)]"
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const active = tab.value === value;
         return (
           <button
             key={tab.value}
+            ref={(el) => {
+              tabRefs.current[index] = el;
+            }}
             role="tab"
             type="button"
             aria-selected={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(tab.value)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              'inline-flex items-center gap-2 rounded-[2px] px-3 py-1.5 text-xs font-medium cursor-pointer',
-              'transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+              '-mb-px inline-flex items-center gap-2 border-b-2 pb-3 pt-1 text-sm font-medium cursor-pointer',
+              'transition-[color,border-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:rounded-[2px]',
               active
-                ? 'bg-blue-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-                : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100',
+                ? 'border-[var(--portal-text-primary)] text-[var(--portal-text-primary)]'
+                : 'border-transparent text-[var(--portal-text-secondary)] hover:text-[var(--portal-text-primary)]',
             )}
           >
             <span>{tab.label}</span>
             {tab.count !== undefined && (
-              <span
-                className={cn(
-                  'rounded-[2px] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
-                  active ? 'bg-blue-950/60 text-blue-100' : 'bg-white/[0.06] text-slate-400',
-                )}
-              >
+              <span className="text-xs font-normal text-[var(--portal-text-muted)] tabular-nums">
                 {tab.count}
               </span>
             )}
@@ -199,44 +231,36 @@ export function PortalSegmentedSwitch<T extends string>({
   );
 }
 
-type TagTone = 'active' | 'pending' | 'danger' | 'info' | 'neutral';
+type TagTone = 'active' | 'pending' | 'danger' | 'info' | 'membership' | 'neutral';
 
 export function PortalTag({
   tone = 'neutral',
-  dot = false,
   children,
   className,
 }: {
   tone?: TagTone;
+  /** @deprecated Los tags del portal ya no renderizan puntito decorativo. */
   dot?: boolean;
   children: ReactNode;
   className?: string;
 }) {
   const toneClasses: Record<TagTone, string> = {
-    active: 'border-emerald-400/25 bg-emerald-500/12 text-emerald-300',
-    pending: 'border-amber-400/25 bg-amber-500/12 text-amber-200',
-    danger: 'border-rose-400/30 bg-rose-500/12 text-rose-300',
-    info: 'border-blue-400/30 bg-blue-500/14 text-blue-300',
-    neutral: 'border-slate-400/20 bg-slate-500/10 text-slate-300',
-  };
-
-  const dotColors: Record<TagTone, string> = {
-    active: 'bg-emerald-400',
-    pending: 'bg-amber-300',
-    danger: 'bg-rose-400',
-    info: 'bg-blue-400',
-    neutral: 'bg-slate-400',
+    active: 'bg-[var(--portal-success-bg)] text-[var(--portal-success-text)] ring-1 ring-inset ring-emerald-500/20',
+    pending: 'bg-[var(--portal-warning-bg)] text-[var(--portal-warning-text)] ring-1 ring-inset ring-amber-400/20',
+    danger: 'bg-[var(--portal-danger-bg)] text-[var(--portal-danger-text)] ring-1 ring-inset ring-rose-500/25',
+    info: 'bg-[var(--portal-info-bg)] text-[var(--portal-info-text)] ring-1 ring-inset ring-white/12',
+    membership: 'bg-[var(--portal-membership-bg)] text-[var(--portal-membership-text)] ring-1 ring-inset ring-blue-400/25',
+    neutral: 'bg-[var(--portal-neutral-bg)] text-[var(--portal-neutral-text)] ring-1 ring-inset ring-white/10',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-[11px] font-medium tracking-tight',
+        'inline-flex h-5 items-center rounded-[var(--radius-tag)] px-2 text-[11px] font-medium leading-none tracking-[0.01em] whitespace-nowrap',
         toneClasses[tone],
         className,
       )}
     >
-      {dot && <span className={cn('h-1.5 w-1.5 rounded-full', dotColors[tone])} aria-hidden="true" />}
       {children}
     </span>
   );
@@ -248,6 +272,338 @@ interface PortalInputProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
 }
 
+const MESES_CALENDARIO = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
+
+const DIAS_SEMANA_CORTO = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+
+function toIsoDate(year: number, monthZeroBased: number, day: number): string {
+  return `${year}-${String(monthZeroBased + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function parseIsoDate(iso?: string): { year: number; month: number; day: number } | null {
+  if (!iso) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  if (month < 0 || month > 11 || day < 1 || day > 31) return null;
+  return { year, month, day };
+}
+
+function formatDisplayDate(iso?: string): string {
+  const parsed = parseIsoDate(iso);
+  if (!parsed) return '';
+  return `${String(parsed.day).padStart(2, '0')}/${String(parsed.month + 1).padStart(2, '0')}/${parsed.year}`;
+}
+
+function normalizeDateInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const arMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(trimmed);
+  if (arMatch) return `${arMatch[3]}-${arMatch[2]}-${arMatch[1]}`;
+  return trimmed;
+}
+
+function hoyLocalIso(): string {
+  const ahora = new Date();
+  return toIsoDate(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+}
+
+function isFechaEnRango(iso: string, min?: string, max?: string): boolean {
+  if (min && iso < min) return false;
+  if (max && iso > max) return false;
+  return true;
+}
+
+function PortalDateField({
+  id,
+  label,
+  error,
+  hint,
+  className,
+  readOnly,
+  disabled,
+  value,
+  defaultValue,
+  onChange,
+  name,
+  min,
+  max,
+  placeholder,
+  'aria-label': ariaLabel,
+  'data-testid': dataTestId,
+}: PortalInputProps & { 'data-testid'?: string }) {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const dialogId = `${inputId}-calendario`;
+
+  const isControlled = value !== undefined;
+  const [uncontrolledValue, setUncontrolledValue] = useState<string>(
+    defaultValue !== undefined ? String(defaultValue) : '',
+  );
+  const currentIso = String(isControlled ? (value ?? '') : uncontrolledValue);
+  const bloqueado = Boolean(disabled || readOnly);
+
+  const [open, setOpen] = useState(false);
+  const [{ viewYear, viewMonth }, setView] = useState(() => {
+    const base = parseIsoDate(currentIso) ?? parseIsoDate(hoyLocalIso())!;
+    return { viewYear: base.year, viewMonth: base.month };
+  });
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEscape, true);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEscape, true);
+    };
+  }, [open]);
+
+  const minStr = min ? String(min) : undefined;
+  const maxStr = max ? String(max) : undefined;
+  const hoyIso = hoyLocalIso();
+
+  const emitChange = (nextIso: string) => {
+    if (!isControlled) {
+      setUncontrolledValue(nextIso);
+    }
+    if (onChange) {
+      const syntheticEvent = {
+        target: { value: nextIso, name: name ?? '' },
+        currentTarget: { value: nextIso, name: name ?? '' },
+      } as ChangeEvent<HTMLInputElement>;
+      onChange(syntheticEvent);
+    }
+  };
+
+  const openCalendar = () => {
+    if (bloqueado) return;
+    const base =
+      parseIsoDate(currentIso) ?? parseIsoDate(minStr) ?? parseIsoDate(hoyIso)!;
+    setView({ viewYear: base.year, viewMonth: base.month });
+    setOpen(true);
+  };
+
+  const cambiarMes = (delta: number) => {
+    setView((prev) => {
+      const d = new Date(prev.viewYear, prev.viewMonth + delta, 1);
+      return { viewYear: d.getFullYear(), viewMonth: d.getMonth() };
+    });
+  };
+
+  const primerDiaSemana = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+  // Grilla fija de 6 semanas (42 celdas) como el calendario nativo para que no cambie de alto al cambiar de mes
+  const totalCeldas = 42;
+
+  const celdas = Array.from({ length: totalCeldas }, (_, idx) => {
+    const fecha = new Date(viewYear, viewMonth, idx - primerDiaSemana + 1);
+    const year = fecha.getFullYear();
+    const month = fecha.getMonth();
+    const day = fecha.getDate();
+    return {
+      iso: toIsoDate(year, month, day),
+      year,
+      month,
+      day,
+      enMesActual: month === viewMonth && year === viewYear,
+    };
+  });
+
+  return (
+    <div className="space-y-1.5" ref={containerRef}>
+      {label && (
+        <label htmlFor={inputId} className="block text-xs font-medium text-[var(--portal-text-secondary)]">
+          {label}
+        </label>
+      )}
+      <div className="relative">
+        <input
+          id={inputId}
+          name={name}
+          type="text"
+          readOnly
+          disabled={disabled}
+          aria-label={ariaLabel}
+          data-testid={dataTestId}
+          aria-haspopup={bloqueado ? undefined : 'dialog'}
+          aria-expanded={bloqueado ? undefined : open}
+          aria-controls={bloqueado ? undefined : dialogId}
+          placeholder={placeholder ?? 'dd/mm/aaaa'}
+          value={formatDisplayDate(currentIso)}
+          onClick={() => {
+            if (bloqueado) return;
+            if (open) setOpen(false);
+            else openCalendar();
+          }}
+          onKeyDown={(e) => {
+            if (bloqueado) return;
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (open) setOpen(false);
+              else openCalendar();
+            } else if ((e.key === 'Backspace' || e.key === 'Delete') && currentIso) {
+              e.preventDefault();
+              emitChange('');
+            }
+          }}
+          onChange={(e) => {
+            if (disabled) return;
+            emitChange(normalizeDateInput(e.target.value));
+          }}
+          className={cn(
+            'block h-10 w-full rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] pl-3 pr-9 text-sm tabular-nums text-[var(--portal-text-primary)] placeholder:text-[var(--portal-text-muted)]',
+            'transition-[border-color,background-color,box-shadow] duration-150',
+            'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+            bloqueado
+              ? 'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]'
+              : error
+                ? 'cursor-pointer border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
+                : 'cursor-pointer border-[var(--portal-border-input)]',
+            className,
+          )}
+        />
+        <Calendar
+          size={15}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--portal-text-muted)]"
+        />
+
+        {open && !bloqueado && (
+          <div
+            id={dialogId}
+            role="dialog"
+            aria-label="Calendario"
+            className="absolute left-0 top-[calc(100%+6px)] z-50 w-[272px] max-w-[calc(100vw-2rem)] rounded-[var(--radius-card)] border border-[var(--portal-border-hover)] bg-[var(--portal-surface-1)] p-3.5 text-[var(--portal-text-primary)] shadow-[0_18px_42px_-12px_rgba(0,0,0,0.88)]"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                aria-label="Mes anterior"
+                onClick={() => cambiarMes(-1)}
+                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
+              >
+                <ChevronLeft size={14} aria-hidden="true" />
+              </button>
+              <span className="text-xs font-semibold tracking-tight text-[var(--portal-text-primary)] tabular-nums">
+                {MESES_CALENDARIO[viewMonth]} {viewYear}
+              </span>
+              <button
+                type="button"
+                aria-label="Mes siguiente"
+                onClick={() => cambiarMes(1)}
+                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
+              >
+                <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mb-1.5 grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[var(--portal-text-muted)]">
+              {DIAS_SEMANA_CORTO.map((dia) => (
+                <div key={dia} className="py-1">
+                  {dia}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1">
+              {celdas.map((celda) => {
+                const seleccionado = currentIso === celda.iso;
+                const esHoy = hoyIso === celda.iso;
+                const habilitado = isFechaEnRango(celda.iso, minStr, maxStr);
+
+                return (
+                  <button
+                    key={celda.iso}
+                    type="button"
+                    disabled={!habilitado}
+                    aria-pressed={seleccionado}
+                    aria-label={`${celda.day} de ${MESES_CALENDARIO[celda.month]} de ${celda.year}`}
+                    onClick={() => {
+                      emitChange(celda.iso);
+                      setOpen(false);
+                    }}
+                    className={cn(
+                      'flex h-8 w-full items-center justify-center rounded-[var(--radius-control)] text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
+                      seleccionado
+                        ? 'border border-white/15 bg-[var(--portal-accent)] font-semibold text-white'
+                        : !habilitado
+                          ? 'cursor-not-allowed text-[var(--portal-text-muted)]/35 line-through'
+                          : celda.enMesActual
+                            ? cn(
+                                'cursor-pointer font-medium text-[var(--portal-text-primary)] hover:bg-[var(--portal-surface-2)] hover:text-white',
+                                esHoy && 'border border-[var(--portal-border-hover)]',
+                              )
+                            : 'cursor-pointer text-[var(--portal-text-muted)]/45 hover:bg-[var(--portal-surface-2)] hover:text-[var(--portal-text-secondary)]',
+                    )}
+                  >
+                    {celda.day}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between border-t border-[var(--portal-border-subtle)] pt-2.5 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  emitChange('');
+                  setOpen(false);
+                }}
+                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-text-secondary)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+              >
+                Limpiar
+              </button>
+              <button
+                type="button"
+                disabled={!isFechaEnRango(hoyIso, minStr, maxStr)}
+                onClick={() => {
+                  emitChange(hoyIso);
+                  setOpen(false);
+                }}
+                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-accent-text)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              >
+                Hoy
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      {error && <p className="text-xs text-[var(--portal-danger-text)]">{error}</p>}
+      {!error && hint && <p className="text-[11px] text-[var(--portal-text-muted)]">{hint}</p>}
+    </div>
+  );
+}
+
 export function PortalFieldInput({
   id,
   label,
@@ -256,33 +612,51 @@ export function PortalFieldInput({
   className,
   readOnly,
   disabled,
+  type,
   ...props
 }: PortalInputProps) {
+  if (type === 'date') {
+    return (
+      <PortalDateField
+        id={id}
+        label={label}
+        error={error}
+        hint={hint}
+        className={className}
+        readOnly={readOnly}
+        disabled={disabled}
+        {...props}
+      />
+    );
+  }
+
   return (
     <div className="space-y-1.5">
       {label && (
-        <label htmlFor={id} className="block text-xs font-medium text-slate-300">
+        <label htmlFor={id} className="block text-xs font-medium text-[var(--portal-text-secondary)]">
           {label}
         </label>
       )}
       <input
         id={id}
+        type={type}
         readOnly={readOnly}
         disabled={disabled}
         className={cn(
-          'block h-10 w-full rounded-[2px] border bg-[#050912] px-3 text-sm text-slate-100 placeholder:text-slate-500',
+          'block h-10 w-full rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] px-3 text-sm text-[var(--portal-text-primary)] placeholder:text-[var(--portal-text-muted)]',
           'transition-[border-color,background-color,box-shadow] duration-150',
-          'focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20',
-          (disabled || readOnly) && 'cursor-not-allowed border-white/[0.06] bg-[#04070e] text-slate-400',
-          error
-            ? 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
-            : 'border-white/[0.13]',
+          'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+          disabled || readOnly
+            ? 'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]'
+            : error
+              ? 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
+              : 'border-[var(--portal-border-input)]',
           className,
         )}
         {...props}
       />
-      {error && <p className="text-xs text-rose-400">{error}</p>}
-      {!error && hint && <p className="text-[11px] text-slate-500">{hint}</p>}
+      {error && <p className="text-xs text-[var(--portal-danger-text)]">{error}</p>}
+      {!error && hint && <p className="text-[11px] text-[var(--portal-text-muted)]">{hint}</p>}
     </div>
   );
 }
@@ -292,6 +666,7 @@ interface PortalSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   error?: string;
   hint?: string;
   options: { value: string | number; label: string }[];
+  'data-testid'?: string;
 }
 
 export function PortalFieldSelect({
@@ -302,45 +677,232 @@ export function PortalFieldSelect({
   options,
   className,
   disabled,
-  ...props
+  value,
+  defaultValue,
+  onChange,
+  name,
+  'aria-label': ariaLabel,
+  'data-testid': dataTestId,
 }: PortalSelectProps) {
+  const generatedId = useId();
+  const triggerId = id ?? `portal-select-${generatedId}`;
+  const labelId = `${triggerId}-label`;
+  const listboxId = `${triggerId}-listbox`;
+
+  const isControlled = value !== undefined;
+  const [internalValue, setInternalValue] = useState<string>(
+    String(defaultValue ?? options[0]?.value ?? ''),
+  );
+  const currentValue = isControlled ? String(value ?? '') : internalValue;
+
+  const [open, setOpen] = useState(false);
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((opt) => String(opt.value) === currentValue),
+  );
+  const [highlightedIndex, setHighlightedIndex] = useState<number>(selectedIndex);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [open]);
+
+  const selectedOption = options[selectedIndex] ?? options[0];
+
+  const selectOption = (opt: { value: string | number; label: string }) => {
+    const nextValue = String(opt.value);
+    if (!isControlled) {
+      setInternalValue(nextValue);
+    }
+    if (onChange) {
+      const syntheticEvent = {
+        target: { value: nextValue, name: name ?? '' },
+        currentTarget: { value: nextValue, name: name ?? '' },
+      } as unknown as ChangeEvent<HTMLSelectElement>;
+      onChange(syntheticEvent);
+    }
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const handleToggle = () => {
+    if (disabled || options.length === 0) return;
+    setOpen((prev) => {
+      if (!prev) {
+        setHighlightedIndex(selectedIndex);
+      }
+      return !prev;
+    });
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (disabled || options.length === 0) return;
+
+    if (!open) {
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'Enter' ||
+        event.key === ' '
+      ) {
+        event.preventDefault();
+        setHighlightedIndex(selectedIndex);
+        setOpen(true);
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.nativeEvent.stopImmediatePropagation?.();
+      setOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      setOpen(false);
+      return;
+    }
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setHighlightedIndex((prev) => (prev + 1) % options.length);
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHighlightedIndex((prev) => (prev - 1 + options.length) % options.length);
+      return;
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      return;
+    }
+
+    if (event.key === 'End') {
+      event.preventDefault();
+      setHighlightedIndex(options.length - 1);
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      const target = options[highlightedIndex];
+      if (target) selectOption(target);
+    }
+  };
+
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" ref={containerRef}>
       {label && (
-        <label htmlFor={id} className="block text-xs font-medium text-slate-300">
+        <label
+          id={labelId}
+          htmlFor={triggerId}
+          className="block text-xs font-medium text-[var(--portal-text-secondary)]"
+        >
           {label}
         </label>
       )}
       <div className="relative">
-        <select
-          id={id}
+        <button
+          ref={triggerRef}
+          id={triggerId}
+          type="button"
+          role="combobox"
           disabled={disabled}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-controls={listboxId}
+          aria-labelledby={label ? labelId : undefined}
+          aria-label={!label ? ariaLabel : undefined}
+          aria-activedescendant={open ? `${listboxId}-opt-${highlightedIndex}` : undefined}
+          data-testid={dataTestId}
+          onClick={handleToggle}
+          onKeyDown={handleKeyDown}
           className={cn(
-            'flex h-10 w-full cursor-pointer appearance-none items-center rounded-[2px] border bg-[#050912] pl-3 pr-9 text-sm text-slate-100',
+            'flex h-10 w-full cursor-pointer items-center justify-between rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] pl-3 pr-9 text-left text-sm text-[var(--portal-text-primary)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
-            'focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20',
-            disabled && 'cursor-not-allowed border-white/[0.06] bg-[#04070e] text-slate-400',
+            'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+            disabled &&
+              'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]',
             error
               ? 'border-rose-500/60 focus:border-rose-400 focus:ring-rose-500/20'
-              : 'border-white/[0.13]',
+              : 'border-[var(--portal-border-input)]',
             className,
           )}
-          {...props}
         >
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value} className="bg-[#0a101b] text-slate-100">
-              {opt.label}
-            </option>
-          ))}
-        </select>
+          <span className="truncate">{selectedOption?.label ?? ''}</span>
+        </button>
         <ChevronDown
           size={15}
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+          className={cn(
+            'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--portal-text-muted)] transition-transform duration-150',
+            open && 'rotate-180',
+          )}
         />
+
+        {open && (
+          <ul
+            id={listboxId}
+            role="listbox"
+            aria-labelledby={label ? labelId : undefined}
+            aria-label={!label ? ariaLabel : undefined}
+            className="absolute left-0 right-0 top-[calc(100%+4px)] z-50 max-h-60 overflow-y-auto rounded-[var(--radius-card)] border border-[var(--portal-border-hover)] bg-[var(--portal-surface-1)] py-1 shadow-[0_16px_36px_-10px_rgba(0,0,0,0.85)]"
+          >
+            {options.map((opt, index) => {
+              const isSelected = String(opt.value) === currentValue;
+              const isHighlighted = index === highlightedIndex;
+              return (
+                <li
+                  key={opt.value}
+                  id={`${listboxId}-opt-${index}`}
+                  role="option"
+                  aria-selected={isSelected}
+                  onMouseEnter={() => setHighlightedIndex(index)}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    selectOption(opt);
+                  }}
+                  className={cn(
+                    'flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors select-none',
+                    isHighlighted
+                      ? 'bg-[var(--portal-surface-2)] text-[var(--portal-text-primary)]'
+                      : isSelected
+                        ? 'text-[var(--portal-text-primary)]'
+                        : 'text-[var(--portal-text-secondary)]',
+                  )}
+                >
+                  <span className={cn('truncate', isSelected && 'font-medium')}>{opt.label}</span>
+                  {isSelected && (
+                    <Check
+                      size={14}
+                      aria-hidden="true"
+                      className="shrink-0 text-[var(--portal-text-secondary)]"
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
-      {error && <p className="text-xs text-rose-400">{error}</p>}
-      {!error && hint && <p className="text-[11px] text-slate-500">{hint}</p>}
+      {error && <p className="text-xs text-[var(--portal-danger-text)]">{error}</p>}
+      {!error && hint && <p className="text-[11px] text-[var(--portal-text-muted)]">{hint}</p>}
     </div>
   );
 }
@@ -360,18 +922,76 @@ export function PortalEmptyState({
 }) {
   return (
     <PortalSurface
-      className="flex flex-col items-center justify-center px-6 py-12 text-center"
+      className="flex flex-col items-center justify-center px-6 py-8 text-center"
       variant="muted"
     >
       <div
         data-testid={testId}
-        className="flex h-11 w-11 items-center justify-center rounded-[2px] border border-blue-400/25 bg-blue-500/[0.10] text-blue-400"
+        className="flex items-center justify-center text-[var(--portal-text-muted)]"
       >
         {icon}
       </div>
-      <h2 className="mt-4 text-base font-semibold tracking-[-0.02em] text-slate-100">{title}</h2>
-      <p className="mt-1.5 max-w-md text-sm text-slate-400">{description}</p>
-      {action && <div className="mt-5">{action}</div>}
+      <h2 className="mt-3 text-base font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
+        {title}
+      </h2>
+      <p className="mt-1.5 max-w-md text-sm text-[var(--portal-text-secondary)]">{description}</p>
+      {action && <div className="mt-4">{action}</div>}
+    </PortalSurface>
+  );
+}
+
+/**
+ * Banda de resumen de 3 columnas compartida entre Cuota social y Cuota deportiva.
+ */
+export function PortalCuotasResumenBand({
+  totalAdeudado,
+  subtituloSaldo,
+  porPagar,
+  porPagarUnidad,
+  terceraColumna,
+}: {
+  totalAdeudado: number;
+  subtituloSaldo: ReactNode;
+  porPagar: number;
+  porPagarUnidad: string;
+  terceraColumna: { label: string; valor: number; unidad: string };
+}) {
+  return (
+    <PortalSurface variant="pass" className="relative overflow-hidden">
+      <div className="grid grid-cols-1 divide-y divide-[var(--portal-border-subtle)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+        <div className="p-5 sm:p-6 lg:col-span-7">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--portal-text-muted)]">
+            Saldo total adeudado
+          </p>
+          <p className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[var(--portal-text-primary)] tabular-nums sm:text-4xl">
+            ${totalAdeudado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
+          </p>
+          <p className="mt-1.5 text-xs text-[var(--portal-text-secondary)]">{subtituloSaldo}</p>
+        </div>
+
+        <div className="grid grid-cols-2 divide-x divide-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)]/50 lg:col-span-5">
+          <div className="flex flex-col justify-center p-5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--portal-text-muted)]">
+              Por pagar
+            </p>
+            <p className="mt-1.5 text-2xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
+              {porPagar}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[var(--portal-text-muted)]">{porPagarUnidad}</p>
+          </div>
+          <div className="flex flex-col justify-center p-5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--portal-text-muted)]">
+              {terceraColumna.label}
+            </p>
+            <p className="mt-1.5 text-2xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
+              {terceraColumna.valor}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[var(--portal-text-muted)]">
+              {terceraColumna.unidad}
+            </p>
+          </div>
+        </div>
+      </div>
     </PortalSurface>
   );
 }
@@ -422,27 +1042,31 @@ export function PortalModal({
     >
       <div
         className={cn(
-          'portal-modal-panel relative max-h-[90vh] w-full overflow-y-auto rounded-[2px] border border-white/[0.14] bg-[#070c16] text-slate-100 shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)]',
+          'portal-modal-panel relative max-h-[90vh] w-full overflow-y-auto rounded-[var(--radius-card)] border border-[var(--portal-border-hover)] bg-[var(--portal-surface-1)] text-[var(--portal-text-primary)] shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)]',
           widthClass,
         )}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-white/[0.09] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--portal-border-subtle)] px-5 py-4">
           <div className="flex items-start gap-3">
             {icon && (
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-blue-400/25 bg-blue-500/12 text-blue-400">
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] text-[var(--portal-text-muted)]">
                 {icon}
               </span>
             )}
             <div>
-              <h2 className="text-base font-semibold tracking-[-0.02em] text-white">{title}</h2>
-              {description && <p className="mt-0.5 text-xs text-slate-400">{description}</p>}
+              <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
+                {title}
+              </h2>
+              {description && (
+                <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)]">{description}</p>
+              )}
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar diálogo"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] border border-white/[0.12] bg-white/[0.03] text-slate-400 transition-colors hover:border-blue-400/45 hover:text-white cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -480,8 +1104,8 @@ export function PortalConfirmModal({
   return (
     <PortalModal open={open} onClose={loading ? () => {} : onCancel} title={title} size="sm">
       <div className="space-y-5">
-        <p className="text-sm leading-relaxed text-slate-300">{description}</p>
-        <div className="flex justify-end gap-2.5 border-t border-slate-300/[0.10] pt-4">
+        <p className="text-sm leading-relaxed text-[var(--portal-text-secondary)]">{description}</p>
+        <div className="flex justify-end gap-2.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <PortalButton variant="secondary" size="sm" onClick={onCancel} disabled={loading}>
             {cancelLabel}
           </PortalButton>
@@ -501,7 +1125,7 @@ export function PortalConfirmModal({
 
 /**
  * Portada / miniatura de evento para tarjetas y modales del Portal de Socios.
- * Si no hay fotografía válida o falla la carga, muestra una lámina obsidian con el escudo del club.
+ * Si no hay fotografía válida o falla la carga, muestra una lámina neutra elevada con el escudo del club.
  */
 export function PortalEventoVisual({
   nombre,
@@ -524,20 +1148,14 @@ export function PortalEventoVisual({
   return (
     <div
       className={cn(
-        'relative flex items-center justify-center overflow-hidden bg-[#070b14]',
+        'relative flex items-center justify-center overflow-hidden bg-[var(--portal-surface-2)]',
         className,
       )}
     >
       {mostrarFallback ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(59,130,246,0.16),transparent_68%)]"
-          />
-          <div className="relative flex items-center justify-center p-4">
-            <PortalBrandLogo size={logoSize} className="border-blue-400/25 bg-[#0a101b]/90 p-1.5" />
-          </div>
-        </>
+        <div className="relative flex items-center justify-center p-4">
+          <PortalBrandLogo size={logoSize} className="opacity-85" />
+        </div>
       ) : (
         <img
           src={src}

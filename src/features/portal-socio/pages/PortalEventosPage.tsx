@@ -1,27 +1,23 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calendar,
   CalendarPlus,
   ChevronLeft,
   ChevronRight,
-  Info,
   MapPin,
   Search,
-  Ticket,
 } from 'lucide-react';
 import type { FiltrarEventosParams } from '@/features/eventos/api/eventos.api';
 import {
   formatFechaEvento,
-  formatPrecio,
-  formatPrecioSocio,
   getEstadoVisual,
   ventaAbierta,
+  type EstadoVisualConfig,
 } from '@/features/eventos/helpers';
 import { useEventos } from '@/features/eventos/hooks/useEventos';
 import type { EstadoEventoBackend, Evento } from '@/features/eventos/types';
 import { ROUTES } from '@/routes/paths';
-import { PortalEventoDetalleModal } from '../components/PortalModals';
 import {
   PortalButton,
   PortalEmptyState,
@@ -35,12 +31,69 @@ import {
 } from '../components/PortalUI';
 
 const POR_PAGINA = 6;
+const UMBRAL_CUPO_BAJO_POR_DEFECTO = 10;
+
+interface BadgeEvento {
+  label: string;
+  tone: 'active' | 'pending' | 'danger' | 'neutral';
+  dot?: boolean;
+}
+
+function obtenerBandaCerrada(estadoVisual: EstadoVisualConfig): string | null {
+  switch (estadoVisual.key) {
+    case 'VENTA_CERRADA':
+      return 'Inscripción cerrada';
+    case 'AGOTADO':
+      return 'Entradas agotadas';
+    case 'FINALIZADO':
+      return 'Finalizado';
+    case 'CANCELADO':
+      return 'Cancelado';
+    case 'VENTA_PROXIMA':
+      return 'Venta próxima';
+    default:
+      return null;
+  }
+}
+
+function obtenerBadgeEvento(
+  evento: Evento,
+  estadoVisual: EstadoVisualConfig,
+): BadgeEvento | null {
+  if (estadoVisual.key === 'EN_CURSO') {
+    return { label: 'En curso', tone: 'active', dot: true };
+  }
+
+  // Solo muestra aviso de cupo si la venta sigue abierta y el restante es bajo
+  if (
+    ventaAbierta(evento) &&
+    evento.requiereEntrada &&
+    evento.entradasDisponibles != null &&
+    evento.entradasDisponibles > 0
+  ) {
+    const umbralBajo =
+      evento.capacidadMaxima != null && evento.capacidadMaxima > 0
+        ? Math.min(UMBRAL_CUPO_BAJO_POR_DEFECTO, Math.max(1, Math.floor(evento.capacidadMaxima * 0.2)))
+        : UMBRAL_CUPO_BAJO_POR_DEFECTO;
+
+    if (evento.entradasDisponibles <= umbralBajo) {
+      return {
+        label:
+          evento.entradasDisponibles === 1
+            ? 'Último lugar'
+            : `Últimos ${evento.entradasDisponibles} lugares`,
+        tone: 'pending',
+      };
+    }
+  }
+
+  return null;
+}
 
 /**
  * Catálogo de eventos exclusivo del Portal de Socios y Participantes.
  */
 export function PortalEventosPage() {
-  const [eventoDetalle, setEventoDetalle] = useState<Evento | null>(null);
   const [pagina, setPagina] = useState(1);
   const [search, setSearch] = useState('');
   const [fechaDesde, setFechaDesde] = useState('');
@@ -88,7 +141,7 @@ export function PortalEventosPage() {
           <div className="relative">
             <Search
               size={14}
-              className="pointer-events-none absolute left-3 top-3 text-slate-500"
+              className="pointer-events-none absolute left-3 top-3 text-[var(--portal-text-muted)]"
             />
             <PortalFieldInput
               id="buscar-evento"
@@ -171,7 +224,7 @@ export function PortalEventosPage() {
           <PortalSpinner />
         </div>
       ) : isError ? (
-        <PortalSurface className="border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
+        <PortalSurface className="bg-[var(--portal-danger-bg)] p-5 text-sm text-[var(--portal-danger-text)]">
           No se pudo cargar el calendario de eventos.
         </PortalSurface>
       ) : eventos.length === 0 ? (
@@ -196,14 +249,17 @@ export function PortalEventosPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {eventos.map((evento) => {
               const estadoVisual = getEstadoVisual(evento);
+              const badge = obtenerBadgeEvento(evento, estadoVisual);
+              const bandaCerrada = obtenerBandaCerrada(estadoVisual);
               const habilitadoComprar = ventaAbierta(evento);
-              const precioTexto = formatPrecio(evento.precio);
-              const precioSocioTexto = formatPrecioSocio(evento.precio, evento.descuentoSocio);
 
               return (
                 <PortalSurface
                   key={evento.id}
-                  className="group flex flex-col justify-between overflow-hidden hover:border-blue-500/45 hover:bg-[#0a1322] hover:shadow-[0_14px_34px_-20px_rgba(37,99,235,0.65)]"
+                  data-testid={`evento-card-${evento.id}`}
+                  className={`group relative flex w-full max-w-[306px] flex-col justify-between overflow-hidden hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] ${
+                    habilitadoComprar ? 'cursor-pointer' : 'cursor-default'
+                  }`}
                 >
                   <div className="flex flex-1 flex-col">
                     <div className="relative">
@@ -212,74 +268,83 @@ export function PortalEventosPage() {
                         imageUrl={evento.imageUrl}
                         tempImageUrl={evento.tempImageUrl}
                         logoSize={54}
-                        className="h-40 w-full border-b border-white/[0.08]"
+                        className="aspect-square w-full border-b border-[var(--portal-border-subtle)]"
                       />
-                      <div className="absolute top-3 right-3">
-                        <PortalTag
-                          tone={habilitadoComprar ? 'info' : 'neutral'}
-                          dot={habilitadoComprar}
-                          className="backdrop-blur-md"
+                      {bandaCerrada && (
+                        <div
+                          data-testid={`banda-cerrada-${evento.id}`}
+                          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-y border-[var(--portal-border-subtle)] bg-[var(--portal-surface-0)]/80 px-3 py-2 text-center backdrop-blur-[2px]"
                         >
-                          {estadoVisual.label}
-                        </PortalTag>
-                      </div>
+                          <span className="text-sm font-semibold tracking-[-0.01em] text-[var(--portal-text-primary)]">
+                            {bandaCerrada}
+                          </span>
+                        </div>
+                      )}
+                      {badge && (
+                        <div className="absolute top-3 right-3">
+                          <PortalTag
+                            tone={badge.tone}
+                            dot={badge.dot}
+                            className="backdrop-blur-md"
+                          >
+                            {badge.label}
+                          </PortalTag>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                       <div>
-                        <h2 className="text-base font-semibold tracking-[-0.02em] text-white">
-                          {evento.nombre}
+                        <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
+                          {habilitadoComprar ? (
+                            <Link
+                              to={ROUTES.comprarEntradas(evento.id)}
+                              className="after:absolute after:inset-0 focus:outline-none focus-visible:underline"
+                            >
+                              {evento.nombre}
+                            </Link>
+                          ) : (
+                            <span>{evento.nombre}</span>
+                          )}
                         </h2>
 
-                        <div className="mt-2.5 space-y-1 text-xs text-slate-400">
-                          <div className="flex items-center gap-1.5 tabular-nums">
-                            <Calendar size={13} className="shrink-0 text-blue-400" />
-                            <span>{formatFechaEvento(evento.fechaEvento)}</span>
+                        {evento.lugarAcreditacion && (
+                          <div className="mt-2 flex items-center gap-1.5 text-xs text-[var(--portal-text-secondary)]">
+                            <MapPin size={13} className="shrink-0 text-[var(--portal-text-muted)]" />
+                            <span className="truncate">{evento.lugarAcreditacion}</span>
                           </div>
-                          {evento.lugarAcreditacion && (
-                            <div className="flex items-center gap-1.5">
-                              <MapPin size={13} className="shrink-0 text-blue-400" />
-                              <span className="truncate">{evento.lugarAcreditacion}</span>
-                            </div>
-                          )}
-                        </div>
+                        )}
 
                         {evento.descripcion && (
-                          <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                          <p className="mt-2.5 line-clamp-2 min-h-[2.45rem] overflow-hidden text-ellipsis text-xs leading-relaxed text-[var(--portal-text-muted)]">
                             {evento.descripcion}
                           </p>
                         )}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5">
-                        <div>
-                          <span className="text-sm font-semibold text-white tabular-nums">
-                            {precioTexto}
-                          </span>
-                          {precioSocioTexto && (
-                            <p className="text-[11px] font-medium text-blue-400 tabular-nums">
-                              {precioSocioTexto}
-                            </p>
-                          )}
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--portal-border-subtle)] pt-3.5">
+                        <div className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-[var(--portal-text-secondary)] tabular-nums">
+                          <Calendar size={13} className="shrink-0 text-[var(--portal-text-muted)]" />
+                          <span className="truncate">{formatFechaEvento(evento.fechaEvento)}</span>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <PortalButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => setEventoDetalle(evento)}
-                          >
-                            <Info size={14} />
-                            Detalle
-                          </PortalButton>
-                          {habilitadoComprar && (
+                        <div className="relative z-10 flex shrink-0 items-center">
+                          {habilitadoComprar ? (
                             <Link
                               to={ROUTES.comprarEntradas(evento.id)}
-                              className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-blue-400/45 bg-blue-600 px-3 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-blue-500 active:scale-[0.97]"
+                              className="inline-flex h-8 items-center justify-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-3.5 text-xs font-medium text-white transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.97]"
                             >
-                              <Ticket size={13} />
-                              Entradas
+                              Comprar
                             </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                              className="inline-flex h-8 cursor-not-allowed items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] px-3.5 text-xs font-medium text-[var(--portal-text-muted)] opacity-75"
+                            >
+                              Comprar
+                            </button>
                           )}
                         </div>
                       </div>
@@ -291,7 +356,7 @@ export function PortalEventosPage() {
           </div>
 
           {totalPaginas > 1 && (
-            <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
+            <div className="flex items-center justify-between pt-2 text-xs text-[var(--portal-text-muted)]">
               <span className="tabular-nums">
                 Página {pagina} de {totalPaginas} · {total} eventos
               </span>
@@ -318,14 +383,6 @@ export function PortalEventosPage() {
             </div>
           )}
         </div>
-      )}
-
-      {eventoDetalle && (
-        <PortalEventoDetalleModal
-          evento={eventoDetalle}
-          open={Boolean(eventoDetalle)}
-          onClose={() => setEventoDetalle(null)}
-        />
       )}
     </div>
   );

@@ -23,6 +23,11 @@ export function EventoDetalleModal({ evento, open, onClose }: EventoDetalleModal
   if (!evento) return null;
 
   const estadoVisual = getEstadoVisual(evento);
+  const esBorrador = evento.estado === 'BORRADOR';
+  const badgeLabel = esBorrador ? 'Borrador' : estadoVisual.label;
+  const badgeClass = esBorrador
+    ? 'bg-slate-100 text-slate-600 ring-1 ring-slate-500/20'
+    : estadoVisual.badgeClass;
   const estaEnPeriodoVenta = ventaAbierta(evento);
   const estaHabilitadoComprar = puedeComprar(evento) && estaEnPeriodoVenta;
 
@@ -54,25 +59,31 @@ export function EventoDetalleModal({ evento, open, onClose }: EventoDetalleModal
       size="lg"
     >
       <div className="space-y-6" data-testid="evento-detalle-modal">
-        {/* ─── Imagen de cabecera ─── */}
+        {/* ─── Imagen de cabecera (sin recortar flyers cuadrados o verticales) ─── */}
         <div
-          className={`relative overflow-hidden rounded-2xl border border-slate-200 ${
-            esDefaultImage
-              ? 'bg-slate-900 flex items-center justify-center p-8 h-40'
-              : 'bg-slate-100 aspect-16/9 max-h-56'
+          className={`relative flex items-center justify-center overflow-hidden rounded-xl border border-slate-200 ${
+            esDefaultImage ? 'h-40 bg-slate-900 p-8' : 'h-56 bg-slate-950 sm:h-64'
           }`}
         >
+          {!esDefaultImage && (
+            <img
+              src={imageSrc}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-xl"
+            />
+          )}
           <img
             src={imageSrc}
             alt={evento.nombre}
-            className={`${
+            className={
               esDefaultImage
-                ? 'object-contain max-h-24 max-w-24'
-                : 'h-full w-full object-cover'
-            }`}
+                ? 'max-h-20 max-w-20 object-contain opacity-90'
+                : 'relative z-10 max-h-full max-w-full object-contain'
+            }
           />
-          <div className="absolute top-3 right-3">
-            <Badge className={estadoVisual.badgeClass}>{estadoVisual.label}</Badge>
+          <div className="absolute top-3 right-3 z-20">
+            <Badge className={badgeClass}>{badgeLabel}</Badge>
           </div>
         </div>
 
@@ -183,11 +194,12 @@ export function EventoDetalleModal({ evento, open, onClose }: EventoDetalleModal
           </Button>
 
           {estaHabilitadoComprar && (
-            <Link to={ROUTES.comprarEntradas(evento.id)}>
-              <Button className="gap-2 shadow-xs">
-                <Ticket size={16} aria-hidden="true" />
-                Comprar entradas
-              </Button>
+            <Link
+              to={ROUTES.comprarEntradas(evento.id)}
+              className="inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-all select-none hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-1 focus-visible:outline-none active:scale-[0.99]"
+            >
+              <Ticket size={16} aria-hidden="true" />
+              Comprar entradas
             </Link>
           )}
         </div>

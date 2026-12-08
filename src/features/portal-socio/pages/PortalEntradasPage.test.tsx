@@ -51,7 +51,10 @@ describe('TASK-60 · DT-57 · Entradas del portal', () => {
 
     expect(mockUseMisEntradas).toHaveBeenCalledWith(expect.objectContaining({ vigencia: 'PROXIMAS', limit: 50 }));
     const ticket = screen.getByRole('article', { name: 'Entradas para Peña' });
-    expect(within(ticket).getByText('2 entradas')).toBeInTheDocument();
+    const countLabel = within(ticket).getByText('2 entradas');
+    expect(countLabel).toHaveClass('text-[var(--portal-text-muted)]');
+    expect(within(ticket).queryByText('Lista para presentar en la puerta')).not.toBeInTheDocument();
+    expect(ticket.innerHTML).not.toContain('bg-[#8A0002]');
     expect(within(ticket).getByTestId('qr')).toHaveTextContent('tok-1');
     await user.click(within(ticket).getByRole('button', { name: 'Entrada siguiente' }));
     expect(within(ticket).getByTestId('qr')).toHaveTextContent('tok-2');

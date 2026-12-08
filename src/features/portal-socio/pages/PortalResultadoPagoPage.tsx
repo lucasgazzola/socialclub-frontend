@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+﻿import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Clock, RotateCcw, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -16,8 +16,8 @@ const REINTENTOS = 5;
 const ESPERA_MS = 3000;
 
 const DESTINO: Record<OrdenPago['concepto'], { ruta: string; texto: string }> = {
-  CUOTA_SOCIAL: { ruta: ROUTES.misCuotas, texto: 'Ver mis cuotas' },
-  CUOTA_DEPORTIVA: { ruta: ROUTES.misCuotas, texto: 'Ver mis cuotas' },
+  CUOTA_SOCIAL: { ruta: ROUTES.miCuotaSocial, texto: 'Ver cuota social' },
+  CUOTA_DEPORTIVA: { ruta: ROUTES.miCuotaDeportiva, texto: 'Ver cuota deportiva' },
   ENTRADAS: { ruta: ROUTES.misEntradas, texto: 'Ver mis entradas' },
   RESERVA: { ruta: ROUTES.misReservas, texto: 'Ver mis reservas' },
 };
@@ -84,7 +84,7 @@ export function PortalResultadoPagoPage() {
         <Acciones>
           <Link
             to={ROUTES.miClub}
-            className="inline-flex h-9 items-center rounded-[2px] border border-slate-300/[0.16] bg-[#101827] px-4 text-sm font-medium text-slate-100 hover:border-blue-400/40"
+            className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-white/10 bg-transparent px-4 text-sm font-medium text-[var(--portal-text-primary)] transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             Ir al inicio
           </Link>
@@ -103,7 +103,7 @@ export function PortalResultadoPagoPage() {
             texto={confirmar.error instanceof Error ? confirmar.error.message : 'Intentá nuevamente.'}
           />
         ) : (
-          <div className="flex flex-col items-center gap-3 py-6 text-sm text-slate-400">
+          <div className="flex flex-col items-center gap-3 py-6 text-sm text-[var(--portal-text-muted)]">
             <PortalSpinner />
             <span>Verificando el pago…</span>
           </div>
@@ -151,7 +151,7 @@ export function PortalResultadoPagoPage() {
       )}
       {(orden.estado === 'CANCELADA' || orden.estado === 'VENCIDA') && (
         <Estado
-          icono={<XCircle className="h-10 w-10 text-slate-400" />}
+          icono={<XCircle className="h-10 w-10 text-[var(--portal-text-muted)]" />}
           titulo={orden.estado === 'VENCIDA' ? 'El pago venció' : 'Pago cancelado'}
           texto="No se realizó ningún cobro. Podés iniciar un nuevo pago cuando quieras."
           testId="pago-cancelado"
@@ -185,7 +185,7 @@ export function PortalResultadoPagoPage() {
           <Link
             to={destino.ruta}
             data-testid="pago-ir-a-destino"
-            className="inline-flex h-10 items-center rounded-[2px] border border-blue-400/35 bg-blue-600 px-4 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] hover:bg-blue-500"
+            className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             {destino.texto}
           </Link>
@@ -218,8 +218,8 @@ function Estado({
   return (
     <div className="flex flex-col items-center gap-3 text-center" data-testid={testId}>
       {icono}
-      <h2 className="text-lg font-semibold text-white">{titulo}</h2>
-      <p className="text-sm text-slate-300 tabular-nums">{texto}</p>
+      <h2 className="text-lg font-semibold text-[var(--portal-text-primary)]">{titulo}</h2>
+      <p className="text-sm text-[var(--portal-text-secondary)] tabular-nums">{texto}</p>
     </div>
   );
 }

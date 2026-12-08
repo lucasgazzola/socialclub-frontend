@@ -20,11 +20,14 @@ export function RegisterPage() {
   };
 
   return (
-    <MarcoAcceso subtitulo="Creá tu cuenta">
+    <MarcoAcceso subtitulo="Creá tu cuenta" ancho="lg">
       <RegisterForm onSuccess={onSuccess} />
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-5 text-center text-sm text-[var(--portal-text-secondary)]">
         ¿Ya tenés cuenta?{' '}
-        <Link to={ROUTES.login} className="font-medium text-brand-700 hover:underline">
+        <Link
+          to={ROUTES.login}
+          className="font-medium text-[var(--portal-accent-text)] hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-[var(--radius-tag)]"
+        >
           Iniciá sesión
         </Link>
       </p>

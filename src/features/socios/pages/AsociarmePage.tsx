@@ -78,11 +78,13 @@ export function AsociarmePage() {
   };
 
   return (
-    <div className="portal-socio min-h-screen bg-[#03060c] text-slate-100">
+    <div className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-slate-100">
       <SitioHeader conSecciones={false} />
       <main className="mx-auto max-w-4xl px-4 pb-20 pt-28 sm:px-6">
         <header className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-400">Hacete socio</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--portal-text-secondary)]">
+            Hacete socio
+          </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
             Sumate a {CLUB.nombreCorto}
           </h1>
@@ -257,8 +259,11 @@ function Pasos({ actual }: { actual: number }) {
               className={cn(
                 'flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border text-xs font-bold',
                 hecho && 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300',
-                enCurso && 'border-blue-400/60 bg-blue-600 text-white shadow-[0_0_20px_-6px_rgba(37,99,235,0.8)]',
-                !hecho && !enCurso && 'border-white/[0.12] bg-[#070c16] text-slate-500',
+                enCurso &&
+                  'border-white/15 bg-[var(--portal-accent)] text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.75)]',
+                !hecho &&
+                  !enCurso &&
+                  'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] text-[var(--portal-text-muted)]',
               )}
             >
               {hecho ? <Check size={15} aria-hidden /> : i + 1}
@@ -282,13 +287,17 @@ function OpcionPlan({ plan, elegido, onElegir }: { plan: PlanSocio; elegido: boo
       aria-checked={elegido}
       onClick={() => onElegir(plan.categoriaId)}
       className={cn(
-        'flex items-start justify-between gap-3 rounded-[2px] border p-4 text-left transition-colors',
-        elegido ? 'border-blue-500/70 bg-blue-500/[0.10]' : 'border-white/[0.10] bg-[#050912] hover:border-blue-400/40',
+        'flex items-start justify-between gap-3 rounded-[3px] border p-4 text-left transition-colors cursor-pointer',
+        elegido
+          ? 'border-[var(--portal-accent)] bg-[var(--portal-accent-soft)]'
+          : 'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] hover:border-[var(--portal-border-hover)]',
       )}
     >
       <span>
         <span className="block font-semibold text-white">{plan.nombre}</span>
-        {plan.descripcion && <span className="block text-xs text-slate-400">{plan.descripcion}</span>}
+        {plan.descripcion && (
+          <span className="block text-xs text-[var(--portal-text-secondary)]">{plan.descripcion}</span>
+        )}
         <span className="mt-2 block text-lg font-semibold text-white tabular-nums">
           {plan.cuotaMensual != null ? `${moneda.format(plan.cuotaMensual)} / mes` : 'Cuota a confirmar'}
         </span>
@@ -296,7 +305,9 @@ function OpcionPlan({ plan, elegido, onElegir }: { plan: PlanSocio; elegido: boo
       <span
         className={cn(
           'mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
-          elegido ? 'border-blue-500 bg-blue-500 text-white' : 'border-slate-600',
+          elegido
+            ? 'border-[var(--portal-accent)] bg-[var(--portal-accent)] text-white'
+            : 'border-white/25',
         )}
         aria-hidden
       >
@@ -314,7 +325,7 @@ function TarjetaYaSocio() {
       <p className="mt-2 text-sm text-slate-400">Tu membresía está activa. Podés ver y pagar tus cuotas desde Mi club.</p>
       <Link
         to={ROUTES.misCuotas}
-        className="mt-6 inline-flex h-10 items-center gap-2 rounded-[2px] border border-blue-400/45 bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-500"
+        className="mt-6 inline-flex h-10 items-center gap-2 rounded-[3px] border border-white/10 bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
       >
         Ver mis cuotas <ArrowRight size={16} aria-hidden />
       </Link>
@@ -355,24 +366,24 @@ function PasoPrimeraCuota() {
       ) : primera ? (
         <>
           <p className="mt-2 text-sm text-slate-400">Para completar el alta, pagá tu primera cuota.</p>
-          <div className="mt-6 rounded-[2px] border border-white/[0.08] bg-[#050912] p-5">
-            <p className="text-sm text-slate-400">Cuota de {nombrePeriodo(primera.periodo)}</p>
+          <div className="mt-6 rounded-[3px] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] p-5">
+            <p className="text-sm text-[var(--portal-text-secondary)]">Cuota de {nombrePeriodo(primera.periodo)}</p>
             <p className="mt-1 text-3xl font-semibold text-white tabular-nums">{moneda.format(primera.monto)}</p>
           </div>
           <PortalButton className="mt-6 w-full" onClick={() => void pagar()} disabled={iniciarPago.isPending}>
             <CreditCard size={16} aria-hidden />
             {iniciarPago.isPending ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
           </PortalButton>
-          <Link to={ROUTES.miClub} className="mt-3 inline-block text-sm font-medium text-slate-400 hover:text-white">
+          <Link to={ROUTES.miClub} className="mt-3 inline-block text-sm font-medium text-[var(--portal-text-secondary)] hover:text-white">
             Pagar más tarde
           </Link>
         </>
       ) : (
         <>
-          <p className="mt-2 text-sm text-slate-400">No tenés cuotas pendientes. ¡Bienvenido!</p>
+          <p className="mt-2 text-sm text-[var(--portal-text-secondary)]">No tenés cuotas pendientes. ¡Bienvenido!</p>
           <Link
             to={ROUTES.miClub}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[2px] border border-blue-400/45 bg-blue-600 px-5 text-sm font-medium text-white hover:bg-blue-500"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[3px] border border-white/10 bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
           >
             Ir a Mi club <ArrowRight size={16} aria-hidden />
           </Link>

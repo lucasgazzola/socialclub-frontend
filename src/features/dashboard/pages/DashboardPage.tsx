@@ -10,15 +10,29 @@ import {
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Badge, Button, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import type { RolNombre } from '@/features/auth/types';
+import { tieneAcceso } from '@/features/auth/utils/permisos';
 import { ROUTES } from '@/routes/paths';
 
-const modulos = [
+interface ModuloInicio {
+  titulo: string;
+  descripcion: string;
+  icon: typeof Users;
+  ruta: string;
+  tag: string;
+  permiso: string;
+  roles: RolNombre[];
+}
+
+const modulos: ModuloInicio[] = [
   {
     titulo: 'Socios',
     descripcion: 'Alta, edición, baja y consulta de socios del club.',
     icon: Users,
     ruta: ROUTES.socios,
     tag: 'Padrón activo',
+    permiso: 'socios:ver',
+    roles: ['ADMIN', 'COLABORADOR'],
   },
   {
     titulo: 'Usuarios',
@@ -26,6 +40,8 @@ const modulos = [
     icon: ShieldCheck,
     ruta: ROUTES.usuarios,
     tag: 'Seguridad & Roles',
+    permiso: 'usuarios:ver',
+    roles: ['ADMIN'],
   },
   {
     titulo: 'Auditoría',
@@ -33,6 +49,8 @@ const modulos = [
     icon: ScrollText,
     ruta: ROUTES.auditoria,
     tag: 'Trazabilidad',
+    permiso: 'auditoria:ver',
+    roles: ['ADMIN'],
   },
   {
     titulo: 'Participantes',
@@ -40,6 +58,8 @@ const modulos = [
     icon: UserPlus,
     ruta: ROUTES.participantes,
     tag: 'Disciplinas 2026',
+    permiso: 'inscripciones:ver',
+    roles: ['ADMIN', 'COLABORADOR', 'DELEGADO'],
   },
 ];
 
@@ -67,6 +87,13 @@ export function DashboardPage() {
 function PanelAdministracion() {
   const { usuario } = useAuth();
   const navigate = useNavigate();
+
+  const modulosVisibles = modulos.filter((modulo) =>
+    tieneAcceso(usuario, {
+      permisos: [modulo.permiso],
+      rolesRespaldo: modulo.roles,
+    }),
+  );
 
   return (
     <div className="space-y-8">
@@ -98,11 +125,19 @@ function PanelAdministracion() {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Módulos del Sistema
           </h2>
-          <span className="text-xs text-slate-400">4 módulos disponibles</span>
+          <span className="text-xs text-slate-400">
+            {modulosVisibles.length}{' '}
+            {modulosVisibles.length === 1 ? 'módulo disponible' : 'módulos disponibles'}
+          </span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {modulos.map(({ titulo, descripcion, icon: Icon, ruta, tag }) => (
+        {modulosVisibles.length === 0 ? (
+          <Card className="p-6 text-sm text-slate-500">
+            No tenés módulos principales habilitados para tu cuenta. Usá el menú lateral para acceder a tus secciones disponibles.
+          </Card>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {modulosVisibles.map(({ titulo, descripcion, icon: Icon, ruta, tag }) => (
             <Card
               key={titulo}
               onClick={() => ruta && navigate(ruta)}
@@ -130,7 +165,8 @@ function PanelAdministracion() {
               </div>
             </Card>
           ))}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

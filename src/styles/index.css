@@ -32,10 +32,10 @@
   --color-accent-900: #7c2d12;
   --color-accent-950: #431407;
 
-  /* Tokens de Superficie y Acentos Apex (Deep Blue) */
-  --color-sidebar-bg: #020617;
-  --color-sidebar-surface: #0f172a;
-  --color-sidebar-border: #1e293b;
+  /* Tokens de Superficie y Acentos del aside (negro carbón neutro + acento azul del club) */
+  --color-sidebar-bg: #09090B;
+  --color-sidebar-surface: #0E0E11;
+  --color-sidebar-border: #18181D;
   --color-sidebar-muted: #94a3b8;
   --color-sidebar-active: #005fc2;
 }
@@ -104,13 +104,29 @@ body {
 }
 
 /* ==========================================================================
-   Portal Socios / Participantes — Sistema Visual Propio (Obsidian & Azul)
+   Capa de marca compartida (Landing + Acceso + Portal de Socios)
+   Superficies neutras carbón/gris + detalles en azul oficial SocialClub
+   ========================================================================== */
+:root {
+  --brand-ink: #09090B;
+  --brand-ink-raised: #0E0E11;
+  --brand-navy: #0A1A4F;
+  --brand-navy-deep: #060f33;
+  --brand-primary: #005fc2;
+  --brand-primary-hover: #004bb0;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-tag: 6px;
+}
+
+/* ==========================================================================
+   Portal Socios / Participantes — Superficies neutras gris/carbón + detalles de marca
    Completamente independiente del backoffice administrativo.
    ========================================================================== */
 html:has(.portal-socio),
 html:has(.portal-socio) body {
-  background-color: #03060c;
-  color: #f1f5f9;
+  background-color: #09090B;
+  color: #f4f5f7;
   color-scheme: dark;
   overscroll-behavior: none;
 }
@@ -126,22 +142,148 @@ html:has(.portal-socio) body {
   }
 }
 
-.portal-socio {
+@keyframes portal-mobile-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes portal-mobile-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes portal-mobile-sheet-in {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes portal-mobile-sheet-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes portal-mobile-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sitio-mobile-nav-in {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sitio-mobile-nav-out {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@keyframes sitio-mobile-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.portal-socio,
+.portal-auth {
   --ease-portal-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-portal-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-portal-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Jerarquía de superficies dark mode neutra (negros y grises puros) sobre --brand-ink */
+  --portal-surface-0: var(--brand-ink);
+  --portal-surface-1: #0E0E11;
+  --portal-surface-2: #141418;
+  --portal-input-bg: #070709;
+  --portal-input-disabled-bg: #050507;
+  /* Carnet Digital: superficie carbón/grafito neutra (sin lavado ni bordes de color) */
+  --portal-surface-pass: linear-gradient(135deg, #17171c 0%, #0E0E11 55%, #0a0a0d 100%);
+
+  /* Bordes sutiles neutros */
+  --portal-border-subtle: rgba(255, 255, 255, 0.08);
+  --portal-border-hover: rgba(255, 255, 255, 0.16);
+  --portal-border-input: rgba(255, 255, 255, 0.14);
+
+  /* Textos y jerarquía neutra con contraste WCAG AA */
+  --portal-text-primary: #f4f5f7;
+  --portal-text-secondary: rgba(244, 245, 247, 0.74);
+  --portal-text-muted: rgba(244, 245, 247, 0.58);
+
+  /* Solo los detalles/acentos usan el color del club (azul SocialClub) */
+  --portal-accent: var(--brand-primary);
+  --portal-accent-hover: #1d6fe0;
+  --portal-accent-soft: rgba(0, 95, 194, 0.16);
+  --portal-accent-text: #60a5fa;
+
+  /* Estados semánticos (tags sobrios sin puntito LED, verificados WCAG AA) */
+  --portal-success-bg: rgba(16, 185, 129, 0.1);
+  --portal-success-text: #6ee7b7;
+  --portal-warning-bg: rgba(245, 158, 11, 0.1);
+  --portal-warning-text: #fcd34d;
+  --portal-danger-bg: rgba(225, 29, 72, 0.11);
+  --portal-danger-text: #fda4af;
+  --portal-info-bg: rgba(255, 255, 255, 0.06);
+  --portal-info-text: rgba(255, 255, 255, 0.88);
+  --portal-neutral-bg: rgba(255, 255, 255, 0.05);
+  --portal-neutral-text: rgba(255, 255, 255, 0.72);
+  --portal-membership-bg: rgba(0, 95, 194, 0.22);
+  --portal-membership-text: #bfdbfe;
+
+  /* Tokens unificados del sidebar de navegación (detalle activo en azul) */
+  --nav-active-text: #60a5fa; /* Contraste ~8.2:1 WCAG AAA sobre #0E0E11 */
+  --nav-active-bar: #3b82f6;
+  --nav-hover-bg: rgba(255, 255, 255, 0.05);
+  --nav-hover-text: #ffffff;
+
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #03060c;
-  background-image: radial-gradient(ellipse 80% 420px at 58% -120px, rgba(37, 99, 235, 0.14), transparent 72%);
+  accent-color: var(--portal-accent);
   color-scheme: dark;
-  scrollbar-color: rgba(96, 165, 250, 0.28) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
   scrollbar-width: thin;
 }
 
+.portal-socio {
+  background-color: var(--portal-surface-0);
+}
+
 .portal-socio ::selection {
-  background-color: rgba(59, 130, 246, 0.32);
-  color: #f8fafc;
+  background-color: rgba(0, 95, 194, 0.45);
+  color: var(--portal-text-primary);
 }
 
 .portal-socio *::-webkit-scrollbar {
@@ -154,16 +296,52 @@ html:has(.portal-socio) body {
 }
 
 .portal-socio *::-webkit-scrollbar-thumb {
-  background-color: rgba(96, 165, 250, 0.22);
+  background-color: rgba(255, 255, 255, 0.16);
   border-radius: 3px;
 }
 
 .portal-socio *::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(96, 165, 250, 0.42);
+  background-color: rgba(255, 255, 255, 0.3);
 }
 
 .portal-modal-panel {
   animation: portal-modal-in 160ms var(--ease-portal-out);
+}
+
+.portal-mobile-backdrop-enter {
+  animation: portal-mobile-backdrop-in 420ms ease-out both;
+}
+
+.portal-mobile-backdrop-exit {
+  animation: portal-mobile-backdrop-out 360ms ease-in forwards;
+}
+
+.portal-mobile-sheet-enter {
+  animation: portal-mobile-sheet-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.portal-mobile-sheet-exit {
+  animation: portal-mobile-sheet-out 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform;
+}
+
+.portal-mobile-item-enter {
+  animation: portal-mobile-item-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sitio-mobile-nav-enter {
+  animation: sitio-mobile-nav-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.sitio-mobile-nav-exit {
+  animation: sitio-mobile-nav-out 400ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform;
+}
+
+.sitio-mobile-item-enter {
+  animation: sitio-mobile-item-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .portal-socio select {
@@ -182,17 +360,83 @@ html:has(.portal-socio) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portal-modal-panel {
+  .portal-modal-panel,
+  .portal-mobile-backdrop-enter,
+  .portal-mobile-backdrop-exit,
+  .portal-mobile-sheet-enter,
+  .portal-mobile-sheet-exit,
+  .portal-mobile-item-enter,
+  .sitio-mobile-nav-enter,
+  .sitio-mobile-nav-exit,
+  .sitio-mobile-item-enter {
     animation: none;
   }
 }
 
-/* Portal de socios: azul equilibrado sobre fondo oscuro */
+/* Portal de socios: detalles azules de marca sobre fondo negro/gris neutro */
 .portal-socio {
   --color-brand-500: #3b82f6;
-  --color-brand-600: #1d4ed8;
-  --color-brand-700: #1e40af;
-  --color-brand-800: #1e3a8a;
-  --color-blue-500: #2563eb;
-  --color-blue-600: #1d4ed8;
+  --color-brand-600: #005fc2;
+  --color-brand-700: #004bb0;
+  --color-brand-800: #003fb0;
+}
+
+/* Selector temporal de tono (?tono=base|a|b) — grises neutros con detalle azul */
+.portal-socio[data-tono='a'] {
+  --portal-surface-0: #0c0d10;
+  --portal-surface-1: #13151a;
+  --portal-surface-2: #1c1f26;
+  --portal-input-bg: #090a0d;
+  --portal-input-disabled-bg: #060709;
+  --portal-surface-pass: linear-gradient(135deg, #1a1d24 0%, #13151a 55%, #0c0d10 100%);
+  --portal-border-subtle: rgba(255, 255, 255, 0.1);
+  --portal-border-hover: rgba(255, 255, 255, 0.18);
+  --portal-border-input: rgba(255, 255, 255, 0.16);
+  --portal-accent: #2563eb;
+  --portal-accent-hover: #3b82f6;
+  --portal-accent-soft: rgba(37, 99, 235, 0.18);
+  --portal-membership-bg: rgba(37, 99, 235, 0.26);
+  --nav-active-bar: #3b82f6;
+  --nav-active-text: #60a5fa;
+  --nav-hover-bg: rgba(255, 255, 255, 0.06);
+}
+
+.portal-socio[data-tono='b'] {
+  --portal-surface-0: #0b0b0e;
+  --portal-surface-1: #121217;
+  --portal-surface-2: #1a1a22;
+  --portal-input-bg: #08080b;
+  --portal-input-disabled-bg: #050507;
+  --portal-surface-pass: linear-gradient(135deg, #191920 0%, #121217 55%, #0b0b0e 100%);
+  --portal-border-subtle: rgba(255, 255, 255, 0.1);
+  --portal-border-hover: rgba(255, 255, 255, 0.18);
+  --portal-border-input: rgba(255, 255, 255, 0.16);
+  --portal-accent: #2563eb;
+  --portal-accent-hover: #3b82f6;
+  --portal-accent-soft: rgba(37, 99, 235, 0.18);
+  --portal-membership-bg: rgba(37, 99, 235, 0.26);
+  --nav-active-bar: #3b82f6;
+  --nav-active-text: #60a5fa;
+  --nav-hover-bg: rgba(255, 255, 255, 0.06);
+}
+
+@keyframes portal-accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.portal-accordion-panel {
+  animation: portal-accordion-in 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-accordion-panel {
+    animation: none;
+  }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import {
   CalendarDays,
   ChevronLeft,
@@ -113,13 +113,17 @@ export function PortalEntradasPage() {
         />
         <label className="relative block w-full sm:max-w-xs">
           <span className="sr-only">Buscar por evento</span>
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--portal-text-muted)]"
+            aria-hidden
+          />
           <input
             data-testid="buscar-entradas-input"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por evento…"
-            className="h-10 w-full rounded-[2px] border border-white/[0.10] bg-[#050912] pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
+            className="h-10 w-full rounded-[var(--radius-control)] border border-[var(--portal-border-input)] bg-[var(--portal-input-bg)] pl-9 pr-3 text-sm text-[var(--portal-text-primary)] placeholder:text-[var(--portal-text-muted)] focus:border-white/35 focus:outline-none focus:ring-2 focus:ring-white/10"
           />
         </label>
       </div>
@@ -129,7 +133,10 @@ export function PortalEntradasPage() {
           <PortalSpinner />
         </div>
       ) : activa.isError ? (
-        <PortalSurface className="border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200" role="alert">
+        <PortalSurface
+          className="bg-[var(--portal-danger-bg)] p-5 text-sm text-[var(--portal-danger-text)]"
+          role="alert"
+        >
           No se pudieron cargar tus entradas. Intentá recargar la página.
         </PortalSurface>
       ) : grupos.length ? (
@@ -138,7 +145,7 @@ export function PortalEntradasPage() {
             <TicketEvento key={`${pestania}-${grupo.eventoId}`} grupo={grupo} />
           ))}
           {totalPaginas > 1 && (
-            <div className="flex items-center justify-end gap-2 text-xs text-slate-400">
+            <div className="flex items-center justify-end gap-2 text-xs text-[var(--portal-text-muted)]">
               <PortalButton variant="ghost" size="sm" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)}>
                 <ChevronLeft size={14} /> Anterior
               </PortalButton>
@@ -194,47 +201,60 @@ function TicketEvento({ grupo }: { grupo: GrupoDeEntradas }) {
 
   return (
     <PortalSurface
-      variant="pass"
       data-testid={`entradas-evento-${grupo.eventoId}`}
       aria-label={`Entradas para ${nombre}`}
       role="article"
-      className={cn('relative grid grid-cols-1 overflow-hidden sm:grid-cols-[1fr_220px]', !vigente && 'opacity-80')}
+      className={cn(
+        'relative grid grid-cols-1 overflow-hidden sm:grid-cols-[1fr_212px]',
+        !vigente && 'opacity-80',
+      )}
     >
-      <span
-        aria-hidden="true"
-        className={cn('pointer-events-none absolute inset-y-0 left-0 w-[2px]', vigente ? 'bg-blue-500' : 'bg-slate-600')}
-      />
-
-      <div className="flex flex-col justify-between gap-4 p-5">
+      <div className="flex flex-col justify-center gap-4 p-4 sm:p-5">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span data-testid={`entrada-badge-${entrada.id}`}>
-              <PortalTag tone={tag.tono} dot>
-                {tag.label}
-              </PortalTag>
-            </span>
-            {cantidad > 1 && <PortalTag tone="neutral">{cantidad} entradas</PortalTag>}
+          <span data-testid={`entrada-badge-${entrada.id}`}>
+            <PortalTag tone={tag.tono} dot>
+              {tag.label}
+            </PortalTag>
+          </span>
+
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <h2
+              className={cn(
+                'text-lg font-semibold tracking-[-0.02em]',
+                vigente
+                  ? 'text-[var(--portal-text-primary)]'
+                  : 'text-[var(--portal-text-secondary)]',
+              )}
+            >
+              {nombre}
+            </h2>
+            {cantidad > 1 && (
+              <span className="text-xs font-normal text-[var(--portal-text-muted)] tabular-nums">
+                {cantidad} entradas
+              </span>
+            )}
           </div>
-          <h2 className={cn('mt-3 text-lg font-semibold tracking-[-0.02em]', vigente ? 'text-white' : 'text-slate-400')}>
-            {nombre}
-          </h2>
-          <dl className="mt-2 space-y-1 text-xs text-slate-400">
+
+          <dl className="mt-2 space-y-1 text-xs text-[var(--portal-text-secondary)]">
             <div className="flex items-center gap-1.5">
               <dt className="sr-only">Fecha</dt>
-              <CalendarDays size={13} aria-hidden />
-              <dd className="capitalize">{formatearFechaHora(grupo.evento?.fechaEvento)}</dd>
+              <CalendarDays size={13} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden />
+              <dd className="capitalize tabular-nums">{formatearFechaHora(grupo.evento?.fechaEvento)}</dd>
             </div>
             {grupo.evento?.lugarAcreditacion && (
               <div className="flex items-center gap-1.5">
                 <dt className="sr-only">Lugar</dt>
-                <MapPin size={13} aria-hidden />
+                <MapPin size={13} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden />
                 <dd>{grupo.evento.lugarAcreditacion}</dd>
               </div>
             )}
           </dl>
-          <p className={cn('mt-3 text-sm font-medium', vigente ? 'text-emerald-300' : 'text-slate-400')}>
-            {detalleEstadoEntrada(entrada)}
-          </p>
+
+          {!vigente && (
+            <p className="mt-2.5 text-xs text-[var(--portal-text-muted)]">
+              {detalleEstadoEntrada(entrada)}
+            </p>
+          )}
         </div>
 
         {vigente && (
@@ -256,34 +276,36 @@ function TicketEvento({ grupo }: { grupo: GrupoDeEntradas }) {
         )}
       </div>
 
-      <div className="flex flex-col items-center justify-center gap-2.5 border-t border-dashed border-blue-400/30 bg-[#04070e]/90 p-5 sm:border-l sm:border-t-0">
+      <div className="flex flex-col items-center justify-center gap-2 border-t border-dashed border-[var(--portal-border-subtle)] bg-[var(--portal-surface-0)]/60 p-4 sm:border-l sm:border-t-0 sm:p-5">
         <div className="relative">
           <div className={cn('rounded-[2px] bg-white p-2', !vigente && 'opacity-35 grayscale')}>
-            <PortalQRCode value={entrada.token} size={136} />
+            <PortalQRCode value={entrada.token} size={132} />
           </div>
           {estado !== 'VALIDA' && (
             <span
               aria-hidden
               className={cn(
-                'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 border-[3px] bg-[#03060c]/90 px-3 py-1 text-sm font-black tracking-[0.2em]',
-                estado === 'USADA' && 'border-slate-400 text-slate-300',
-                estado === 'VENCIDA' && 'border-amber-400 text-amber-300',
-                estado === 'CANCELADA' && 'border-rose-400 text-rose-300',
+                'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 border-[3px] bg-[var(--portal-surface-0)]/90 px-3 py-1 text-sm font-black tracking-[0.2em]',
+                estado === 'USADA' && 'border-white/40 text-[var(--portal-text-secondary)]',
+                estado === 'VENCIDA' && 'border-amber-400 text-[var(--portal-warning-text)]',
+                estado === 'CANCELADA' && 'border-rose-400 text-[var(--portal-danger-text)]',
               )}
             >
               {SELLO_ESTADO[estado]}
             </span>
           )}
         </div>
-        <p className="break-all text-center font-mono text-[10px] leading-tight text-slate-500">{entrada.token}</p>
+        <p className="break-all text-center font-mono text-[10px] leading-tight text-[var(--portal-text-muted)]">
+          {entrada.token}
+        </p>
         {cantidad > 1 && (
-          <div className="flex items-center gap-3 text-xs text-slate-300">
+          <div className="flex items-center gap-3 text-xs text-[var(--portal-text-secondary)]">
             <button
               type="button"
               aria-label="Entrada anterior"
               disabled={indice === 0}
               onClick={() => setIndice((i) => Math.max(i - 1, 0))}
-              className="rounded-[2px] border border-white/10 p-1.5 disabled:opacity-30"
+              className="rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] p-1.5 transition-colors hover:border-[var(--portal-border-hover)] disabled:opacity-30 cursor-pointer"
             >
               <ChevronLeft size={14} />
             </button>
@@ -295,7 +317,7 @@ function TicketEvento({ grupo }: { grupo: GrupoDeEntradas }) {
               aria-label="Entrada siguiente"
               disabled={indice === cantidad - 1}
               onClick={() => setIndice((i) => Math.min(i + 1, cantidad - 1))}
-              className="rounded-[2px] border border-white/10 p-1.5 disabled:opacity-30"
+              className="rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] p-1.5 transition-colors hover:border-[var(--portal-border-hover)] disabled:opacity-30 cursor-pointer"
             >
               <ChevronRight size={14} />
             </button>

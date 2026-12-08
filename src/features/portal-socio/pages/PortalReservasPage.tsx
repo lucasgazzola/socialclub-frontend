@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlarmClock, CalendarClock, CalendarX2, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
@@ -85,7 +85,7 @@ export function PortalReservasPage() {
           <PortalSpinner />
         </div>
       ) : isError ? (
-        <PortalSurface className="border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
+        <PortalSurface className="border-rose-500/30 bg-[var(--portal-danger-bg)] p-5 text-sm text-[var(--portal-danger-text)]">
           {errorDe(error)}
         </PortalSurface>
       ) : !reservas?.length ? (
@@ -101,22 +101,22 @@ export function PortalReservasPage() {
             <PortalSurface
               key={r.id}
               data-testid={`sena-pendiente-${r.codigo}`}
-              className="flex flex-wrap items-center justify-between gap-4 border-blue-400/35 bg-blue-500/[0.08] p-4 sm:p-5"
+              className="flex flex-wrap items-center justify-between gap-4 border-[var(--portal-border-hover)] bg-[var(--portal-accent-soft)] p-4 sm:p-5"
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[2px] border border-blue-400/30 bg-blue-500/15 text-blue-300">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-accent-text)]">
                   <AlarmClock size={17} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-blue-200 tabular-nums">
+                  <p className="text-sm font-semibold text-white tabular-nums">
                     Pagá la seña de {formatearPesos(r.montoSena)} antes del {r.limitePagoSenaTexto}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-300">
+                  <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)]">
                     Reserva <span className="font-mono">{r.codigo}</span> · {r.espacio.nombre} ·{' '}
                     {r.turno}
                   </p>
                   {r.instruccionesSena && (
-                    <p className="mt-1 text-xs text-slate-400">{r.instruccionesSena}</p>
+                    <p className="mt-1 text-xs text-[var(--portal-text-muted)]">{r.instruccionesSena}</p>
                   )}
                 </div>
               </div>
@@ -144,42 +144,44 @@ export function PortalReservasPage() {
               return (
                 <PortalSurface
                   key={r.id}
-                  className="p-4 transition-colors hover:border-blue-400/30 sm:p-5"
+                  className="p-4 transition-colors hover:border-[var(--portal-border-hover)] sm:p-5"
                 >
                   <div
                     data-testid={`mi-reserva-${r.codigo}`}
                     className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
                   >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[2px] border border-blue-400/20 bg-blue-500/10 text-blue-400">
-                        <CalendarClock size={18} />
-                      </div>
+                    <div className="flex items-start gap-3 min-w-0">
+                      <CalendarClock
+                        size={18}
+                        className="mt-0.5 shrink-0 text-[var(--portal-text-muted)]"
+                        aria-hidden="true"
+                      />
                       <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                           <h2 className="text-base font-semibold tracking-[-0.015em] text-white">
                             {r.espacio.nombre}
                           </h2>
-                          <span className="rounded-[2px] border border-slate-300/[0.12] bg-[#070b14] px-1.5 py-0.5 font-mono text-[11px] text-slate-300 tabular-nums">
+                          <span className="font-mono text-xs text-[var(--portal-text-muted)] tabular-nums">
                             {r.codigo}
                           </span>
-                          <PortalTag tone={meta.tone} dot>
+                          <PortalTag tone={meta.tone}>
                             {meta.label}
                           </PortalTag>
                         </div>
 
-                        <p className="text-xs text-slate-300 tabular-nums">{r.turno}</p>
+                        <p className="text-xs text-[var(--portal-text-secondary)] tabular-nums">{r.turno}</p>
 
                         {r.motivoRechazo && (
-                          <p className="text-xs font-medium text-rose-400">
+                          <p className="text-xs font-medium text-[var(--portal-danger-text)]">
                             Motivo: {r.motivoRechazo}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-300/[0.08] pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--portal-border-subtle)] pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
                       <div className="text-left sm:text-right">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--portal-text-muted)]">
                           Monto total
                         </p>
                         <p className="text-base font-semibold text-white tabular-nums">

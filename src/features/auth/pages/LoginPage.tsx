@@ -23,12 +23,15 @@ export function LoginPage() {
   }
 
   return (
-    <MarcoAcceso subtitulo="Ingresá a Mi club o al panel de gestión">
+    <MarcoAcceso subtitulo="Ingresá a tu cuenta">
       {/* Al ingresar, el contexto actualiza `usuario` y el render de arriba redirige. */}
       <LoginForm onSuccess={() => undefined} />
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-[var(--portal-text-secondary)]">
         ¿No tenés cuenta?{' '}
-        <Link to={ROUTES.register} className="font-medium text-brand-700 hover:underline">
+        <Link
+          to={ROUTES.register}
+          className="font-medium text-[var(--portal-accent-text)] hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-[var(--radius-tag)]"
+        >
           Registrate
         </Link>
       </p>

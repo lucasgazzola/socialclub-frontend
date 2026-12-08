@@ -28,6 +28,8 @@ export const ROUTES = {
   eventos: `${MI_CLUB}/eventos`,
   comprarEntradas: (eventoId: number) => `${MI_CLUB}/eventos/${eventoId}/entradas`,
   misCuotas: `${MI_CLUB}/cuotas`,
+  miCuotaSocial: `${MI_CLUB}/cuotas/social`,
+  miCuotaDeportiva: `${MI_CLUB}/cuotas/deportiva`,
   misDisciplinas: `${MI_CLUB}/disciplinas`,
   /** US-63: postulación / solicitud de inscripción a disciplina. */
   solicitarInscripcion: `${MI_CLUB}/disciplinas/solicitar`,

@@ -82,9 +82,10 @@ describe('TASK-60 · Landing del club', () => {
     expect(primero).toHaveAttribute('href', '/asociarme?plan=1');
   });
 
-  it('marca los datos de contacto como ejemplo', () => {
+  it('muestra la sección de contacto sin la etiqueta de ejemplo', () => {
     renderWithProviders(<LandingPage />);
-    expect(screen.getByText('Datos de ejemplo')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Contacto' })).toBeInTheDocument();
+    expect(screen.queryByText('Datos de ejemplo')).not.toBeInTheDocument();
   });
 
   it('0008 · un admin ve solo el panel, un socio solo Mi club, y quien es ambos ve los dos', () => {

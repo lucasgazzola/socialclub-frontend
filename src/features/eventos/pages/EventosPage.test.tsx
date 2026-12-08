@@ -200,10 +200,10 @@ describe('EventosPage', () => {
     await user.type(inputSearch, 'Primavera');
 
     const inputDesde = screen.getByLabelText(/desde:/i);
-    await user.type(inputDesde, '2026-11-01');
+    await user.type(inputDesde, '01112026');
 
     const inputHasta = screen.getByLabelText(/hasta:/i);
-    await user.type(inputHasta, '2026-11-30');
+    await user.type(inputHasta, '30112026');
 
     expect(useEventos).toHaveBeenCalledWith(
       expect.objectContaining({

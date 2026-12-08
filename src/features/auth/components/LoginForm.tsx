@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Input } from '@/components/ui';
+import { PortalButton, PortalFieldInput } from '@/features/portal-socio/components/PortalUI';
 import { useAuth } from '../hooks/useAuth';
 import { loginSchema, type LoginFormValues } from '../schemas/login.schema';
 
@@ -32,7 +32,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      <Input
+      <PortalFieldInput
         id="email"
         type="email"
         label="Email"
@@ -40,7 +40,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         error={errors.email?.message}
         {...register('email')}
       />
-      <Input
+      <PortalFieldInput
         id="password"
         type="password"
         label="Contraseña"
@@ -50,12 +50,17 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       />
 
       {errorServidor && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorServidor}</p>
+        <p
+          role="alert"
+          className="rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] px-3 py-2 text-sm text-[var(--portal-danger-text)]"
+        >
+          {errorServidor}
+        </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PortalButton type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Ingresando…' : 'Ingresar'}
-      </Button>
+      </PortalButton>
     </form>
   );
 }

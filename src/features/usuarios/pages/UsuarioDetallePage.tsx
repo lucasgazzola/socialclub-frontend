@@ -241,7 +241,7 @@ export function UsuarioDetallePage() {
       {/* Grilla de 3 tarjetas: Perfil · Detalles de la cuenta · Permisos */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Tarjeta 1: Perfil */}
-        <Card className="p-6 lg:col-span-3">
+        <Card className="min-w-0 p-6 lg:col-span-3">
           <div className="flex items-center gap-2 text-slate-900">
             <UserRound size={17} className="text-slate-500 shrink-0" aria-hidden="true" />
             <h2 className="text-base font-semibold tracking-tight">Perfil</h2>
@@ -296,11 +296,19 @@ export function UsuarioDetallePage() {
               <dt className="text-slate-500">Teléfono</dt>
               <dd className="font-medium text-slate-900">{usuario.telefono || 'Sin dato'}</dd>
             </div>
-            <div className="flex items-center justify-between gap-2 py-3">
-              <dt className="text-slate-500">Membresía</dt>
-              <dd className="text-right font-medium text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 py-3">
+              <dt className="shrink-0 text-slate-500">Membresía</dt>
+              <dd className="min-w-0 max-w-full text-right font-medium text-slate-900">
                 {usuario.membresiaActiva ? (
-                  <Badge variant="success">Socio · {usuario.membresiaActiva.categoria}</Badge>
+                  <Badge
+                    variant="success"
+                    className="max-w-full"
+                    title={`Socio · ${usuario.membresiaActiva.categoria}`}
+                  >
+                    <span className="truncate">
+                      Socio · {usuario.membresiaActiva.categoria}
+                    </span>
+                  </Badge>
                 ) : (
                   <span className="text-slate-400">No es socio</span>
                 )}

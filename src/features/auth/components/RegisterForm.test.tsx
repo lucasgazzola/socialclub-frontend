@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { z } from 'zod';
+import { GENERO_PERSONA_LABELS, type GeneroPersona, type UsuarioAutenticado } from '../types';
 import { RegisterForm } from './RegisterForm';
 
 /**
@@ -34,36 +34,7 @@ vi.mock('../api/auth.api', () => ({
   authApi: { register: vi.fn() },
 }));
 
-// Mock liviano de los componentes de UI, igual que en SocioForm.test.tsx.
-vi.mock('@/components/ui', () => ({
-  Input: ({
-    id,
-    label,
-    error,
-    ...props
-  }: { id: string; label: string; error?: string } & InputHTMLAttributes<HTMLInputElement>) => (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      <input id={id} {...props} />
-      {error && <p role="alert">{error}</p>}
-    </div>
-  ),
-  Button: ({
-    children,
-    ...props
-  }: { children?: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) => (
-    <button {...props}>{children}</button>
-  ),
-  Select: ({
-    children,
-    ...props
-  }: { children?: ReactNode } & InputHTMLAttributes<HTMLSelectElement>) => (
-    <select {...props}>{children}</select>
-  ),
-}));
-
 import { authApi } from '../api/auth.api';
-import type { UsuarioAutenticado } from '../types';
 
 const datosValidos = {
   nombre: 'Ana',
@@ -93,8 +64,15 @@ async function completarFormulario(
   await user.type(screen.getByLabelText('Email'), datos.email);
   await user.type(screen.getByLabelText('Contraseña'), datos.password);
   await user.type(screen.getByLabelText('CONFIRMAR CONTRASEÑA'), datos.confirmarPassword);
-  await user.type(screen.getByLabelText('Fecha de nacimiento'), datos.fechaNacimiento);
-  await user.selectOptions(screen.getByLabelText('GENERO'), datos.genero);
+  fireEvent.change(screen.getByLabelText('Fecha de nacimiento'), {
+    target: { value: datos.fechaNacimiento },
+  });
+  await user.click(screen.getByLabelText('GENERO'));
+  await user.click(
+    screen.getByRole('option', {
+      name: GENERO_PERSONA_LABELS[datos.genero as GeneroPersona],
+    }),
+  );
 }
 
 describe('RegisterForm', () => {

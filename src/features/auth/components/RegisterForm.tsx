@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Input, Select } from '@/components/ui';
+import {
+  PortalButton,
+  PortalFieldInput,
+  PortalFieldSelect,
+} from '@/features/portal-socio/components/PortalUI';
 import { authApi } from '../api/auth.api';
 import { registerSchema, type RegisterFormValues } from '../schemas/register.schema';
 import { GENERO_PERSONA_LABELS, type GeneroPersona } from '../types';
@@ -9,6 +13,14 @@ import { GENERO_PERSONA_LABELS, type GeneroPersona } from '../types';
 interface RegisterFormProps {
   onSuccess: () => void;
 }
+
+const OPCIONES_GENERO = [
+  { value: '', label: 'Seleccioná una opción' },
+  ...(Object.keys(GENERO_PERSONA_LABELS) as GeneroPersona[]).map((genero) => ({
+    value: genero,
+    label: GENERO_PERSONA_LABELS[genero],
+  })),
+];
 
 /**
  * Formulario de registro público (US-38). No inicia sesión: al crear la cuenta
@@ -20,9 +32,17 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const {
     register,
+    watch,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterFormValues>({ resolver: zodResolver(registerSchema) });
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { fechaNacimiento: '' },
+  });
+
+  const fechaNacimiento = watch('fechaNacimiento') ?? '';
+  const genero = watch('genero') ?? '';
 
   const onSubmit = handleSubmit(async (values) => {
     setErrorServidor(null);
@@ -36,87 +56,91 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
-      <Input
-        id="nombre"
-        type="text"
-        label="Nombre"
-        autoComplete="given-name"
-        error={errors.nombre?.message}
-        {...register('nombre')}
-      />
-      <Input
-        id="apellido"
-        type="text"
-        label="Apellido"
-        autoComplete="family-name"
-        error={errors.apellido?.message}
-        {...register('apellido')}
-      />
-      <Input
-        id="email"
-        type="email"
-        label="Email"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...register('email')}
-      />
-      <Input
-        id="confirmarEmail"
-        type="email"
-        label="Repetí el email"
-        autoComplete="off"
-        error={errors.confirmarEmail?.message}
-        {...register('confirmarEmail')}
-      />
-      <Input
-        id="password"
-        type="password"
-        label="Contraseña"
-        autoComplete="new-password"
-        error={errors.password?.message}
-        {...register('password')}
-      />
-      <Input
-        id="confirmarPassword"
-        type="password"
-        label="CONFIRMAR CONTRASEÑA"
-        autoComplete="new-password"
-        error={errors.confirmarPassword?.message}
-        {...register('confirmarPassword')}
-      />
-      <Input
-        id="fechaNacimiento"
-        type="date"
-        label="Fecha de nacimiento"
-        min="1900-01-01"
-        max={new Date().toISOString().slice(0, 10)}
-        error={errors.fechaNacimiento?.message}
-        {...register('fechaNacimiento')}
-      />
-      <div>
-        <label htmlFor="genero" className="mb-1.5 block text-sm font-medium text-slate-700">
-          GENERO
-        </label>
-        <Select id="genero" {...register('genero')}>
-          <option value="">Seleccioná una opción</option>
-          {(Object.keys(GENERO_PERSONA_LABELS) as GeneroPersona[]).map((genero) => (
-            <option key={genero} value={genero}>
-              {GENERO_PERSONA_LABELS[genero]}
-            </option>
-          ))}
-        </Select>
-        {errors.genero?.message && (
-          <p className="mt-1 text-sm text-red-600">{errors.genero.message}</p>
-        )}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3.5 sm:grid-cols-2">
+        <PortalFieldInput
+          id="nombre"
+          type="text"
+          label="Nombre"
+          autoComplete="given-name"
+          error={errors.nombre?.message}
+          {...register('nombre')}
+        />
+        <PortalFieldInput
+          id="apellido"
+          type="text"
+          label="Apellido"
+          autoComplete="family-name"
+          error={errors.apellido?.message}
+          {...register('apellido')}
+        />
+        <PortalFieldInput
+          id="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <PortalFieldInput
+          id="confirmarEmail"
+          type="email"
+          label="Repetí el email"
+          autoComplete="off"
+          error={errors.confirmarEmail?.message}
+          {...register('confirmarEmail')}
+        />
+        <PortalFieldInput
+          id="password"
+          type="password"
+          label="Contraseña"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <PortalFieldInput
+          id="confirmarPassword"
+          type="password"
+          label="CONFIRMAR CONTRASEÑA"
+          autoComplete="new-password"
+          error={errors.confirmarPassword?.message}
+          {...register('confirmarPassword')}
+        />
+        <PortalFieldInput
+          id="fechaNacimiento"
+          type="date"
+          label="Fecha de nacimiento"
+          min="1900-01-01"
+          max={new Date().toISOString().slice(0, 10)}
+          value={fechaNacimiento}
+          onChange={(e) => setValue('fechaNacimiento', e.target.value, { shouldValidate: true })}
+          error={errors.fechaNacimiento?.message}
+        />
+        <PortalFieldSelect
+          id="genero"
+          label="GENERO"
+          value={genero}
+          options={OPCIONES_GENERO}
+          onChange={(e) =>
+            setValue('genero', e.target.value as RegisterFormValues['genero'], {
+              shouldValidate: true,
+            })
+          }
+          error={errors.genero?.message}
+        />
       </div>
 
       {errorServidor && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorServidor}</p>
+        <p
+          role="alert"
+          className="rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] px-3 py-2 text-sm text-[var(--portal-danger-text)]"
+        >
+          {errorServidor}
+        </p>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <PortalButton type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
-      </Button>
+      </PortalButton>
     </form>
   );
 }

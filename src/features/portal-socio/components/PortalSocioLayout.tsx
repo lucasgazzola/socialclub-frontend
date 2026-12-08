@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+﻿import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   CalendarClock,
   CalendarDays,
@@ -7,8 +7,6 @@ import {
   CreditCard,
   Dumbbell,
   FileText,
-  Globe,
-  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,14 +28,16 @@ interface AsideNavItem {
   label: string;
   icon: LucideIcon;
   soloSinMembresia?: boolean;
-  /** DT-62: socio, ex socio o participante de alguna disciplina (tiene cuotas que pagar). */
-  soloConCuotas?: boolean;
   end?: boolean;
 }
 
-const PORTAL_ASIDE_LINKS: AsideNavItem[] = [
-  { to: ROUTES.miClub, label: 'Inicio', icon: User, end: true },
-  { to: ROUTES.misCuotas, label: 'Mis cuotas', icon: CreditCard, soloConCuotas: true },
+interface AsideSubItem {
+  to: string;
+  label: string;
+  end?: boolean;
+}
+
+const LINKS_DESPUES_DE_CUOTAS: AsideNavItem[] = [
   { to: ROUTES.hacermeSocio, label: 'Hacerme socio', icon: UserPlus, soloSinMembresia: true },
   { to: ROUTES.eventos, label: 'Eventos', icon: CalendarDays },
   { to: ROUTES.misEntradas, label: 'Mis entradas', icon: Ticket },
@@ -46,21 +46,206 @@ const PORTAL_ASIDE_LINKS: AsideNavItem[] = [
   { to: ROUTES.miDocumentacion, label: 'Documentación', icon: FileText },
 ];
 
-const PORTAL_ACCOUNT_LINKS: AsideNavItem[] = [
-  { to: ROUTES.perfil, label: 'Editar mis datos', icon: UserCog },
-  { to: ROUTES.cambiarContrasena, label: 'Cambiar contraseña', icon: KeyRound },
+const MI_CUENTA_SUBITEMS: AsideSubItem[] = [
+  { to: ROUTES.perfil, label: 'Editar mis datos', end: true },
+  { to: ROUTES.cambiarContrasena, label: 'Cambiar contraseña' },
 ];
 
+const ID_GRUPO_CUOTAS = 'mis-cuotas';
+const ID_GRUPO_CUENTA = 'mi-cuenta';
+
+const NAV_ITEM_BASE =
+  'group relative flex w-full items-center justify-between transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/75';
+const NAV_HOVER_INACTIVE =
+  'text-[var(--portal-text-secondary)] hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-hover-text)]';
+
+interface NavGroupProps {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  subitems: AsideSubItem[];
+  abierto: boolean;
+  contieneRutaActiva: boolean;
+  panelId: string;
+  mobile?: boolean;
+  onToggle: (id: string) => void;
+  onNavigate?: () => void;
+}
+
 /**
- * Shell exclusivo del Portal de Socios y Participantes:
- * Únicamente toma de referencia estructural el `aside` de perfil + lista con chevrones de RiverID,
- * adaptado al tema oscuro obsidian + detalles azul eléctrico y geometría afilada (sin reutilizar
- * componentes ni patrones de administración).
+ * Grupo expandible genérico del sidebar (patrón River ID).
+ * La barra lateral roja aparece SOLO cuando la ruta actual pertenece a un subítem,
+ * nunca por expandir manualmente el grupo.
+ */
+function NavGroup({
+  id,
+  label,
+  icon: Icon,
+  subitems,
+  abierto,
+  contieneRutaActiva,
+  panelId,
+  mobile = false,
+  onToggle,
+  onNavigate,
+}: NavGroupProps) {
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-controls={panelId}
+        onClick={() => onToggle(id)}
+        className={cn(
+          NAV_ITEM_BASE,
+          mobile
+            ? 'min-h-[50px] px-1 py-3.5 text-left text-[15px] font-medium cursor-pointer'
+            : 'px-2.5 py-3 text-left text-[13.5px] font-medium cursor-pointer',
+          contieneRutaActiva
+            ? 'text-white hover:bg-[var(--nav-hover-bg)]'
+            : NAV_HOVER_INACTIVE,
+        )}
+      >
+        {contieneRutaActiva && (
+          <span
+            aria-hidden="true"
+            data-nav-bar="true"
+            className="absolute inset-y-1.5 left-0 w-0.5 bg-[var(--nav-active-bar)]"
+          />
+        )}
+        <span className="flex items-center gap-3">
+          <Icon
+            size={mobile ? 17 : 15}
+            className={cn(
+              'shrink-0 transition-colors',
+              contieneRutaActiva
+                ? 'text-white/85'
+                : 'text-white/50 group-hover:text-[var(--nav-hover-text)]',
+            )}
+          />
+          <span>{label}</span>
+        </span>
+        <ChevronRight
+          size={mobile ? 16 : 14}
+          className={cn(
+            'shrink-0 text-white/40 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-white/75',
+            abierto && 'rotate-90 text-white/80',
+          )}
+          aria-hidden="true"
+        />
+      </button>
+
+      {abierto && (
+        <ul id={panelId} className="pb-1.5">
+          {subitems.map((sub) => (
+            <li key={sub.to}>
+              <NavLink
+                to={sub.to}
+                end={sub.end}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    NAV_ITEM_BASE,
+                    mobile
+                      ? 'min-h-[44px] py-2.5 pl-[34px] pr-1 text-[14px] font-medium'
+                      : 'py-2 pl-[37px] pr-2.5 text-[13px] font-medium',
+                    isActive
+                      ? 'text-[var(--nav-active-text)] hover:bg-[var(--nav-hover-bg)]'
+                      : NAV_HOVER_INACTIVE,
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span>{sub.label}</span>
+                    <ChevronRight
+                      size={mobile ? 16 : 14}
+                      className={cn(
+                        'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
+                        isActive
+                          ? 'text-[var(--nav-active-text)]'
+                          : 'text-white/35 group-hover:text-white/75',
+                      )}
+                    />
+                  </>
+                )}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Shell exclusivo del Portal de Socios y Participantes (patrón River ID):
+ * sidebar con identidad estática, navegación unificada, grupos expandibles
+ * («Mis cuotas» y «Mi cuenta») y «Cerrar sesión» siempre visible al final.
  */
 export function PortalSocioLayout() {
   const { usuario, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [drawerAbierto, setDrawerAbierto] = useState(false);
+  const [drawerMontado, setDrawerMontado] = useState(false);
+
+  // Selector temporal por query param (?tono=base|a|b) para comparar paletas en vivo
+  const tonoParam = new URLSearchParams(location.search).get('tono');
+  const tono: 'base' | 'a' | 'b' = tonoParam === 'a' || tonoParam === 'b' ? tonoParam : 'base';
+
+  const rutaEnMisCuotas = location.pathname.startsWith(ROUTES.misCuotas);
+  const rutaEnMiCuenta = MI_CUENTA_SUBITEMS.some((sub) =>
+    sub.end
+      ? location.pathname === sub.to
+      : location.pathname.startsWith(sub.to),
+  );
+
+  // Solo un grupo expandible abierto a la vez; arranca abierto el que contiene la ruta activa.
+  const [grupoAbierto, setGrupoAbierto] = useState<string | null>(() => {
+    if (rutaEnMisCuotas) return ID_GRUPO_CUOTAS;
+    if (rutaEnMiCuenta) return ID_GRUPO_CUENTA;
+    return null;
+  });
+
+  useEffect(() => {
+    if (rutaEnMisCuotas) {
+      setGrupoAbierto(ID_GRUPO_CUOTAS);
+    } else if (rutaEnMiCuenta) {
+      setGrupoAbierto(ID_GRUPO_CUENTA);
+    }
+  }, [rutaEnMisCuotas, rutaEnMiCuenta]);
+
+  useEffect(() => {
+    if (drawerAbierto) {
+      setDrawerMontado(true);
+      return;
+    }
+    if (!drawerMontado) return;
+    const timer = window.setTimeout(() => setDrawerMontado(false), 400);
+    return () => window.clearTimeout(timer);
+  }, [drawerAbierto, drawerMontado]);
+
+  useEffect(() => {
+    if (!drawerAbierto) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const alTecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerAbierto(false);
+    };
+    const alRedimensionar = () => {
+      if (window.innerWidth >= 1024) setDrawerAbierto(false);
+    };
+
+    window.addEventListener('keydown', alTecla);
+    window.addEventListener('resize', alRedimensionar);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', alTecla);
+      window.removeEventListener('resize', alRedimensionar);
+    };
+  }, [drawerAbierto]);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -71,8 +256,9 @@ export function PortalSocioLayout() {
     const prevBodyOverscroll = body.style.overscrollBehavior;
     const prevScheme = html.style.colorScheme;
 
-    html.style.backgroundColor = '#03060c';
-    body.style.backgroundColor = '#03060c';
+    const fondoBaseTono = tono === 'a' ? '#0c0d10' : tono === 'b' ? '#0b0b0e' : '#09090B';
+    html.style.backgroundColor = fondoBaseTono;
+    body.style.backgroundColor = fondoBaseTono;
     html.style.overscrollBehavior = 'none';
     body.style.overscrollBehavior = 'none';
     html.style.colorScheme = 'dark';
@@ -84,7 +270,7 @@ export function PortalSocioLayout() {
       body.style.overscrollBehavior = prevBodyOverscroll;
       html.style.colorScheme = prevScheme;
     };
-  }, []);
+  }, [tono]);
 
   const tieneMembresia = Boolean(usuario?.persona?.membresias?.some((m) => m.activo));
   const membresiaActiva = usuario?.persona?.membresias?.find((m) => m.activo);
@@ -93,10 +279,16 @@ export function PortalSocioLayout() {
   );
   const tieneCuotas = esOFueSocio || Boolean(usuario?.persona?.tieneInscripciones);
 
-  const linksPrincipales = PORTAL_ASIDE_LINKS.filter(
-    (item) =>
-      (!item.soloSinMembresia || !tieneMembresia) &&
-      (!item.soloConCuotas || tieneCuotas),
+  // DT-62: quien participa sin membresía social ve solo «Cuota deportiva».
+  const cuotasSubitems: AsideSubItem[] = [
+    ...(esOFueSocio
+      ? [{ to: ROUTES.miCuotaSocial, label: 'Cuota social', end: true }]
+      : []),
+    { to: ROUTES.miCuotaDeportiva, label: 'Cuota deportiva', end: true },
+  ];
+
+  const linksPostCuotas = LINKS_DESPUES_DE_CUOTAS.filter(
+    (item) => !item.soloSinMembresia || !tieneMembresia,
   );
 
   const nombreCompleto = usuario
@@ -119,217 +311,291 @@ export function PortalSocioLayout() {
     await logout();
   }
 
-  // 0008: el panel solo aparece si esta persona también gestiona y es socia.
-  const linksCuenta: AsideNavItem[] = [
-    ...PORTAL_ACCOUNT_LINKS,
-    ...(cruzaZonas(usuario?.roles)
-      ? [{ to: ROUTES.dashboard, label: 'Panel de gestión', icon: LayoutDashboard }]
-      : []),
-    { to: ROUTES.inicio, label: 'Sitio del club', icon: Globe },
-  ];
+  function toggleGrupo(id: string) {
+    setGrupoAbierto((prev) => (prev === id ? null : id));
+  }
 
-  function renderAsideContent(onNavigate?: () => void) {
+  function renderPrimerNivelLink(
+    { to, label, icon: Icon, end }: AsideNavItem,
+    mobile: boolean,
+    onNavigate?: () => void,
+  ) {
+    return (
+      <NavLink
+        key={to}
+        to={to}
+        end={end}
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          cn(
+            NAV_ITEM_BASE,
+            mobile
+              ? 'min-h-[50px] px-1 py-3.5 text-[15px] font-medium'
+              : 'px-2.5 py-3 text-[13.5px] font-medium',
+            isActive
+              ? 'text-[var(--nav-active-text)] hover:bg-[var(--nav-hover-bg)]'
+              : NAV_HOVER_INACTIVE,
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            {isActive && (
+              <span
+                aria-hidden="true"
+                data-nav-bar="true"
+                className="absolute inset-y-1.5 left-0 w-0.5 bg-[var(--nav-active-bar)]"
+              />
+            )}
+            <span className="flex items-center gap-3">
+              <Icon
+                size={mobile ? 17 : 15}
+                className={cn(
+                  'shrink-0 transition-colors',
+                  isActive
+                    ? 'text-[var(--nav-active-text)]'
+                    : 'text-white/50 group-hover:text-[var(--nav-hover-text)]',
+                )}
+              />
+              <span>{label}</span>
+            </span>
+            <ChevronRight
+              size={mobile ? 16 : 14}
+              className={cn(
+                'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
+                isActive
+                  ? 'text-[var(--nav-active-text)]'
+                  : 'text-white/35 group-hover:text-white/75',
+              )}
+            />
+          </>
+        )}
+      </NavLink>
+    );
+  }
+
+  function renderAsideContent(scope: 'desktop' | 'mobile', onNavigate?: () => void) {
+    const mobile = scope === 'mobile';
     return (
       <div className="flex flex-col">
-        {/* Bloque de identidad estilo RiverID (nombre en azul + rol + avatar circular a la derecha) */}
-        <div className="flex items-center justify-between gap-3 px-1 pb-5">
+        {/* Bloque de identidad estático: nombre + tipo de socio + avatar decorativo */}
+        <div
+          className={cn(
+            'flex items-center justify-between gap-3',
+            mobile ? 'px-1 pb-6 pt-2' : 'px-1 pb-6',
+          )}
+        >
           <div className="min-w-0">
-            <p className="truncate text-[17px] font-semibold tracking-[-0.02em] text-blue-400">
+            <p
+              className={cn(
+                'truncate font-semibold tracking-[-0.02em] text-white',
+                mobile ? 'text-[18px]' : 'text-[16px]',
+              )}
+            >
               {nombreCompleto}
             </p>
-            <p className="mt-0.5 truncate text-xs font-medium text-slate-300">{etiquetaRol}</p>
+            <p
+              className={cn(
+                'mt-0.5 truncate font-medium text-[var(--portal-text-secondary)]',
+                mobile ? 'text-[13px]' : 'text-xs',
+              )}
+            >
+              {etiquetaRol}
+            </p>
           </div>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-400/35 bg-blue-500/12 text-xs font-semibold text-blue-300">
+
+          <div
+            aria-hidden="true"
+            className={cn(
+              'flex shrink-0 select-none items-center justify-center rounded-full border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] font-semibold text-[var(--portal-text-primary)]',
+              mobile ? 'h-12 w-12 text-sm' : 'h-10 w-10 text-xs',
+            )}
+          >
             {iniciales}
           </div>
         </div>
 
-        {/* Lista de navegación vertical separada por hairlines con flecha > a la derecha */}
+        {/* Navegación principal + grupos expandibles + Cerrar sesión */}
         <nav
           aria-label="Menú del portal de socio"
-          className="divide-y divide-slate-300/[0.08] border-y border-slate-300/[0.08]"
+          className="divide-y divide-[var(--portal-border-subtle)] border-b border-[var(--portal-border-subtle)]"
         >
-          {linksPrincipales.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group relative flex items-center justify-between px-2.5 py-3 text-[13.5px] font-medium transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-                  isActive
-                    ? 'bg-blue-500/[0.09] text-white'
-                    : 'text-slate-300 hover:bg-white/[0.03] hover:text-white',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-1.5 left-0 w-px bg-blue-400"
-                    />
-                  )}
-                  <span className="flex items-center gap-3">
-                    <Icon
-                      size={15}
-                      className={cn(
-                        'shrink-0 transition-colors',
-                        isActive
-                          ? 'text-blue-400'
-                          : 'text-slate-400 group-hover:text-blue-300',
-                      )}
-                    />
-                    <span>{label}</span>
-                  </span>
-                  <ChevronRight
-                    size={14}
-                    className={cn(
-                      'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
-                      isActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300',
-                    )}
-                  />
-                </>
-              )}
-            </NavLink>
-          ))}
+          {renderPrimerNivelLink(
+            { to: ROUTES.miClub, label: 'Inicio', icon: User, end: true },
+            mobile,
+            onNavigate,
+          )}
 
-          {linksCuenta.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                cn(
-                  'group relative flex items-center justify-between px-2.5 py-3 text-[13.5px] font-medium transition-[background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
-                  isActive
-                    ? 'bg-blue-500/[0.09] text-white'
-                    : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-100',
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-1.5 left-0 w-px bg-blue-400"
-                    />
-                  )}
-                  <span className="flex items-center gap-3">
-                    <Icon
-                      size={15}
-                      className={cn(
-                        'shrink-0 transition-colors',
-                        isActive
-                          ? 'text-blue-400'
-                          : 'text-slate-500 group-hover:text-blue-300',
-                      )}
-                    />
-                    <span>{label}</span>
-                  </span>
-                  <ChevronRight
-                    size={14}
-                    className={cn(
-                      'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
-                      isActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300',
-                    )}
-                  />
-                </>
-              )}
-            </NavLink>
-          ))}
+          {tieneCuotas && (
+            <NavGroup
+              id={ID_GRUPO_CUOTAS}
+              label="Mis cuotas"
+              icon={CreditCard}
+              subitems={cuotasSubitems}
+              abierto={grupoAbierto === ID_GRUPO_CUOTAS}
+              contieneRutaActiva={rutaEnMisCuotas}
+              panelId={`portal-submenu-${ID_GRUPO_CUOTAS}-${scope}`}
+              mobile={mobile}
+              onToggle={toggleGrupo}
+              onNavigate={onNavigate}
+            />
+          )}
 
+          {linksPostCuotas.map((item) => renderPrimerNivelLink(item, mobile, onNavigate))}
+
+          <NavGroup
+            id={ID_GRUPO_CUENTA}
+            label="Mi cuenta"
+            icon={UserCog}
+            subitems={MI_CUENTA_SUBITEMS}
+            abierto={grupoAbierto === ID_GRUPO_CUENTA}
+            contieneRutaActiva={rutaEnMiCuenta}
+            panelId={`portal-submenu-${ID_GRUPO_CUENTA}-${scope}`}
+            mobile={mobile}
+            onToggle={toggleGrupo}
+            onNavigate={onNavigate}
+          />
+
+          {cruzaZonas(usuario?.roles) &&
+            renderPrimerNivelLink(
+              { to: ROUTES.dashboard, label: 'Panel de gestión', icon: LayoutDashboard },
+              mobile,
+              onNavigate,
+            )}
+        </nav>
+
+        {/* Cerrar sesión siempre visible al final, en neutro */}
+        <div className={cn(mobile ? 'mt-1' : 'mt-2 pt-1')}>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="group flex w-full items-center justify-between px-2.5 py-3 text-[13.5px] font-medium text-slate-400 transition-colors hover:bg-rose-500/[0.06] hover:text-rose-300 cursor-pointer"
+            className={cn(
+              NAV_ITEM_BASE,
+              mobile
+                ? 'min-h-[50px] px-1 py-3.5 text-[15px] font-medium cursor-pointer'
+                : 'rounded-[var(--radius-control)] px-2.5 py-2.5 text-[13.5px] font-medium cursor-pointer',
+              NAV_HOVER_INACTIVE,
+            )}
           >
             <span className="flex items-center gap-3">
               <LogOut
-                size={15}
-                className="shrink-0 text-slate-500 transition-colors group-hover:text-rose-400"
+                size={mobile ? 17 : 15}
+                className="shrink-0 text-white/50 transition-colors group-hover:text-[var(--nav-hover-text)]"
               />
               <span>Cerrar sesión</span>
             </span>
-            <ChevronRight
-              size={14}
-              className="shrink-0 text-slate-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-rose-400"
-            />
+            {mobile && (
+              <ChevronRight
+                size={16}
+                className="shrink-0 text-white/35 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-white/75"
+                aria-hidden="true"
+              />
+            )}
           </button>
-        </nav>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="portal-socio min-h-screen bg-[#03060c] text-slate-100 flex flex-col">
-      {/* Barra superior compacta (sin menú admin ni pills) */}
-      <header className="sticky top-0 z-40 h-14 border-b border-white/[0.08] bg-[#03060c]/95 backdrop-blur-md">
+    <div
+      data-tono={tono}
+      className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-[var(--portal-text-primary)] flex flex-col"
+    >
+      {/* Móvil (<lg): sin barra sólida, solo escudo + nombre y ☰ al bajar. Desktop (lg+): barra intacta. */}
+      <header className="sticky top-0 z-40 h-16 bg-gradient-to-b from-[var(--portal-surface-0)] via-[var(--portal-surface-0)]/85 to-transparent lg:bg-none lg:bg-[var(--portal-surface-0)]/95 lg:backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setDrawerAbierto(true)}
-              aria-label="Abrir menú"
-              className="flex h-8 w-8 items-center justify-center rounded-[2px] border border-white/[0.14] bg-[#070c16] text-slate-200 transition-colors hover:border-blue-400/50 lg:hidden cursor-pointer"
-            >
-              <Menu size={16} />
-            </button>
+          <NavLink
+            to={ROUTES.miClub}
+            className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            <PortalBrandLogo size={38} />
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
+              {CLUB.nombreCorto}
+            </span>
+          </NavLink>
 
-            <NavLink to={ROUTES.miClub} className="flex items-center gap-2.5">
-              <PortalBrandLogo size={28} />
+          <button
+            type="button"
+            onClick={() => setDrawerAbierto(true)}
+            aria-label="Abrir menú"
+            aria-expanded={drawerAbierto}
+            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-white/90 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:hidden cursor-pointer"
+          >
+            <Menu size={22} />
+          </button>
+
+          <span className="hidden text-xs font-medium text-[var(--portal-text-muted)] lg:inline">
+            Portal del Socio
+          </span>
+        </div>
+      </header>
+
+      {/* Menú móvil a pantalla completa: marca fija arriba y solo el menú baja desde debajo */}
+      {drawerMontado && (
+        <div
+          role={drawerAbierto ? 'dialog' : undefined}
+          aria-modal={drawerAbierto ? 'true' : undefined}
+          aria-hidden={!drawerAbierto || undefined}
+          aria-label="Menú del portal de socio"
+          className={cn(
+            'fixed inset-0 z-50 flex flex-col lg:hidden',
+            !drawerAbierto && 'pointer-events-none',
+          )}
+        >
+          {/* Cabecera fija en su lugar (la marca no se mueve al bajar/subir el menú) */}
+          <div className="relative z-20 flex h-16 shrink-0 items-center justify-between bg-[var(--portal-surface-0)] px-4 sm:px-6">
+            <NavLink
+              to={ROUTES.miClub}
+              onClick={() => setDrawerAbierto(false)}
+              className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <PortalBrandLogo size={38} />
               <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
                 {CLUB.nombreCorto}
               </span>
             </NavLink>
+            <button
+              type="button"
+              onClick={() => setDrawerAbierto(false)}
+              aria-label="Cerrar menú"
+              className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-white/90 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            >
+              <X size={22} />
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-[2px] border border-blue-400/25 bg-blue-500/[0.08] px-2.5 py-1 text-[11px] font-medium text-blue-300 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400" aria-hidden="true" />
-              Portal del Socio
-            </span>
-          </div>
-        </div>
-      </header>
+          {/* Contenedor debajo de la cabecera: recorta la salida y desliza solo el panel */}
+          <div className="relative z-10 flex-1 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className={cn(
+                'absolute inset-0 bg-black/75 backdrop-blur-[2px]',
+                drawerAbierto ? 'portal-mobile-backdrop-enter' : 'portal-mobile-backdrop-exit',
+              )}
+            />
 
-      {/* Drawer móvil del aside estilo RiverID */}
-      {drawerAbierto && (
-        <div
-          className="fixed inset-0 z-50 flex bg-black/80 backdrop-blur-[2px] lg:hidden"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setDrawerAbierto(false);
-          }}
-        >
-          <aside className="flex h-full w-72 flex-col justify-between overflow-y-auto border-r border-white/[0.10] bg-[#050912] p-5">
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <PortalBrandLogo size={24} />
-                  <span className="text-sm font-semibold text-white">{CLUB.nombreCorto}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDrawerAbierto(false)}
-                  aria-label="Cerrar menú"
-                  className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-white/[0.14] bg-white/[0.03] text-slate-300 cursor-pointer"
-                >
-                  <X size={15} />
-                </button>
+            <div
+              className={cn(
+                'relative flex h-full w-full flex-col overflow-y-auto border-b border-white/10 bg-[var(--portal-surface-0)] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl shadow-black',
+                drawerAbierto ? 'portal-mobile-sheet-enter' : 'portal-mobile-sheet-exit',
+              )}
+            >
+              <div
+                className={cn(drawerAbierto && 'portal-mobile-item-enter')}
+                style={drawerAbierto ? { animationDelay: '110ms' } : undefined}
+              >
+                {renderAsideContent('mobile', () => setDrawerAbierto(false))}
               </div>
-              {renderAsideContent(() => setDrawerAbierto(false))}
             </div>
-          </aside>
+          </div>
         </div>
       )}
 
-      {/* Cuerpo principal: Aside estilo RiverID a la izquierda + Contenido del Portal */}
-      <div className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8 lg:py-8">
-        <aside className="hidden lg:block lg:sticky lg:top-22 lg:self-start">
-          {renderAsideContent()}
+      {/* Cuerpo principal: Aside a la izquierda + Contenido del Portal */}
+      <div className="mx-auto grid w-full max-w-[1320px] flex-1 grid-cols-1 gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8 lg:py-10">
+        <aside className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
+          {renderAsideContent('desktop')}
         </aside>
 
         <main className="min-w-0">
@@ -338,9 +604,9 @@ export function PortalSocioLayout() {
       </div>
 
       {/* Pie mínimo oscuro de la marca del club */}
-      <footer className="border-t border-white/[0.07] bg-[#03060c]">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-          <span className="font-medium text-slate-400">Club Digital</span>
+      <footer className="bg-[var(--portal-surface-0)]">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[var(--portal-text-muted)] sm:px-6 lg:px-8">
+          <span className="font-medium text-[var(--portal-text-secondary)]">Club Digital</span>
           <span className="tabular-nums">© {new Date().getFullYear()} {CLUB.nombre} · Plataforma SocialClub</span>
         </div>
       </footer>

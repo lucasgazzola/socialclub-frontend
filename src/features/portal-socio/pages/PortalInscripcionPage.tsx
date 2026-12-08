@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { CalendarClock, Dumbbell, FileText, Upload, Users } from 'lucide-react';
 import {
   useCatalogoInscripcion,
@@ -91,7 +91,7 @@ export function PortalInscripcionPage() {
             <PortalSpinner />
           </div>
         ) : errorCatalogo ? (
-          <PortalSurface className="border-rose-500/30 bg-rose-500/10 p-5 text-sm text-rose-200">
+          <PortalSurface className="bg-[var(--portal-danger-bg)] p-5 text-sm text-[var(--portal-danger-text)]">
             {errorCatalogo.message || 'No se pudo cargar el catálogo de disciplinas.'}
           </PortalSurface>
         ) : disciplinas.length === 0 ? (
@@ -112,17 +112,11 @@ export function PortalInscripcionPage() {
               return (
                 <PortalSurface
                   key={d.id}
-                  className="group relative flex flex-col justify-between overflow-hidden p-5 hover:border-blue-500/45 hover:bg-[#0a1322] hover:shadow-[0_14px_34px_-20px_rgba(37,99,235,0.65)]"
+                  className="group relative flex flex-col justify-between overflow-hidden p-5 hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)]"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] transition-opacity duration-150 ${
-                      puedeSolicitar ? 'bg-blue-500/80 opacity-60 group-hover:opacity-100' : 'bg-white/10'
-                    }`}
-                  />
                   <div className="flex flex-1 flex-col" data-testid={`tarjeta-disciplina-${d.id}`}>
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-base font-semibold tracking-[-0.02em] text-white">
+                      <h2 className="text-base font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
                         {d.nombre}
                       </h2>
                       {d.inscripto ? (
@@ -137,32 +131,32 @@ export function PortalInscripcionPage() {
                     </div>
 
                     {d.descripcion && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-400">
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--portal-text-secondary)]">
                         {d.descripcion}
                       </p>
                     )}
 
                     <div className="mt-auto pt-4">
-                      <div className="border-y border-slate-300/[0.08] py-3">
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      <div className="border-y border-[var(--portal-border-subtle)] py-3">
+                        <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--portal-text-muted)]">
                           Arancel mensual
                         </span>
                         <div className="mt-0.5 flex items-baseline gap-1">
-                          <span className="text-xl font-semibold text-white tabular-nums">
+                          <span className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                             ${d.arancelMensual.toLocaleString('es-AR')}
                           </span>
-                          <span className="text-xs text-slate-400">/ mes</span>
+                          <span className="text-xs text-[var(--portal-text-muted)]">/ mes</span>
                         </div>
                         {d.descuentoSocioPorcentaje > 0 && catalogo?.esSocio && (
-                          <p className="mt-1 text-[11px] font-medium text-blue-400">
+                          <p className="mt-1 text-[11px] font-medium text-[var(--portal-success-text)]">
                             Incluye {d.descuentoSocioPorcentaje}% descuento socio
                           </p>
                         )}
                       </div>
 
-                      <div className="mt-3.5 space-y-2 text-xs text-slate-300">
+                      <div className="mt-3.5 space-y-2 text-xs text-[var(--portal-text-secondary)]">
                         <div className="flex items-center gap-2">
-                          <Users size={14} className="shrink-0 text-blue-400" />
+                          <Users size={14} className="shrink-0 text-[var(--portal-text-muted)]" />
                           <span>
                             {d.categorias.length > 0
                               ? `${d.categorias.length} ${d.categorias.length === 1 ? 'categoría activa' : 'categorías activas'}`
@@ -170,7 +164,7 @@ export function PortalInscripcionPage() {
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <FileText size={14} className="shrink-0 text-blue-400" />
+                          <FileText size={14} className="shrink-0 text-[var(--portal-text-muted)]" />
                           <span>
                             {d.documentosObligatorios.length > 0
                               ? `${d.documentosObligatorios.length} ${d.documentosObligatorios.length === 1 ? 'requisito documental' : 'requisitos documentales'}`
@@ -181,7 +175,7 @@ export function PortalInscripcionPage() {
                     </div>
                   </div>
 
-                  <div className="mt-5 border-t border-slate-300/[0.08] pt-4">
+                  <div className="mt-5 border-t border-[var(--portal-border-subtle)] pt-4">
                     <PortalButton
                       variant={puedeSolicitar ? 'primary' : 'secondary'}
                       size="sm"
@@ -221,7 +215,7 @@ export function PortalInscripcionPage() {
       ) : (
         /* Feed cronológico de postulaciones (sin <table> administrativa) */
         <PortalSurface
-          className="divide-y divide-slate-300/[0.08] overflow-hidden"
+          className="divide-y divide-[var(--portal-border-subtle)] overflow-hidden"
           data-testid="tabla-mis-solicitudes"
         >
           {solicitudes.map((s) => {
@@ -245,12 +239,16 @@ export function PortalInscripcionPage() {
               >
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-white">{s.disciplina.nombre}</span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-sm font-semibold text-[var(--portal-text-primary)]">
+                      {s.disciplina.nombre}
+                    </span>
+                    <span className="text-xs text-[var(--portal-text-muted)]">
                       · {s.categoriaDisciplina?.nombre ?? 'General'}
                     </span>
                   </div>
-                  <p className="font-mono text-xs text-slate-400 tabular-nums">{fecha}</p>
+                  <p className="font-mono text-xs text-[var(--portal-text-muted)] tabular-nums">
+                    {fecha}
+                  </p>
                 </div>
 
                 <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -258,9 +256,13 @@ export function PortalInscripcionPage() {
                     {meta.label}
                   </PortalTag>
                   {s.motivoRechazo ? (
-                    <span className="text-xs font-medium text-rose-400">{s.motivoRechazo}</span>
+                    <span className="text-xs font-medium text-[var(--portal-danger-text)]">
+                      {s.motivoRechazo}
+                    </span>
                   ) : s.estado === 'PENDIENTE' ? (
-                    <span className="text-xs text-slate-400">En revisión por secretaría</span>
+                    <span className="text-xs text-[var(--portal-text-muted)]">
+                      En revisión por secretaría
+                    </span>
                   ) : null}
                   {['PENDIENTE', 'PENDIENTE_DOCUMENTACION', 'APROBADA'].includes(s.estado) && (
                     <div className="flex flex-wrap gap-2 sm:justify-end">
@@ -310,7 +312,7 @@ export function PortalInscripcionPage() {
         size="sm"
       >
         <div className="space-y-4">
-          <p className="text-sm text-slate-300" data-testid="modal-confirmar-cancelacion">
+          <p className="text-sm text-[var(--portal-text-secondary)]" data-testid="modal-confirmar-cancelacion">
             Esta acción no se puede deshacer.
           </p>
           <div className="flex justify-end gap-2">

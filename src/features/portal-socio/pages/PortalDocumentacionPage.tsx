@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+﻿import { useRef, useState } from 'react';
 import {
   AlertTriangle,
   ExternalLink,
@@ -152,7 +152,7 @@ export function PortalDocumentacionPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[960px] space-y-6">
       <PortalTitleBar
         title="Mi documentación"
         summary="Controlá requisitos médicos o federativos exigidos por disciplina y renová certificados."
@@ -170,35 +170,35 @@ export function PortalDocumentacionPage() {
         </div>
       ) : isError || !estado ? (
         <PortalSurface className="space-y-4 p-5">
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-[var(--portal-text-secondary)]">
             No tenés documentación pendiente ni inscripciones activas.
           </p>
           {historial && historial.length > 0 && (
-            <div className="space-y-2 border-t border-slate-300/[0.08] pt-4">
-              <p className="text-xs font-semibold text-blue-300">
+            <div className="space-y-2 border-t border-[var(--portal-border-subtle)] pt-4">
+              <p className="text-xs font-semibold text-[var(--portal-text-primary)]">
                 Historial presentado ({historial.length})
               </p>
-              <ul className="divide-y divide-slate-300/[0.08] rounded-[2px] border border-slate-300/[0.10] bg-[#070b14]">
+              <ul className="divide-y divide-[var(--portal-border-subtle)] rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-white/[0.015]">
                 {historial.map((doc) => (
                   <li
                     key={doc.id}
                     className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                   >
-                    <span className="font-medium text-slate-200">
+                    <span className="font-medium text-[var(--portal-text-primary)]">
                       {doc.tipo}
                       {doc.archivoNombre && (
                         <a
                           href={`${env.apiUrl}/documentacion/${doc.id}/archivo`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2 inline-flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                          className="ml-2 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-white"
                         >
                           <span>Ver archivo</span>
                           <ExternalLink size={11} />
                         </a>
                       )}
                     </span>
-                    <span className="flex flex-wrap items-center gap-2 text-slate-400 tabular-nums">
+                    <span className="flex flex-wrap items-center gap-2 text-[var(--portal-text-muted)] tabular-nums">
                       <EstadoRevision doc={doc} />
                       {doc.fechaVencimiento
                         ? `Vence: ${isoADisplay(doc.fechaVencimiento)}`
@@ -224,12 +224,12 @@ export function PortalDocumentacionPage() {
                 const habMeta = HABILITACION_TONE[insc.estado];
                 return (
                   <PortalSurface key={insc.inscripcionId} className="overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/[0.08] bg-[#070b14] px-4 py-3.5 sm:px-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--portal-border-subtle)] px-4 py-3.5 sm:px-5">
                       <div>
-                        <h2 className="text-sm font-semibold text-white">
+                        <h2 className="text-sm font-semibold text-[var(--portal-text-primary)]">
                           {insc.disciplina.nombre}
                           {insc.categoriaDisciplina && (
-                            <span className="font-normal text-slate-400">
+                            <span className="font-normal text-[var(--portal-text-secondary)]">
                               {' '}
                               · {insc.categoriaDisciplina.nombre}
                             </span>
@@ -243,24 +243,23 @@ export function PortalDocumentacionPage() {
 
                     <div className="space-y-3 p-4 sm:p-5">
                       {insc.estado === 'BLOQUEADO' && insc.motivos?.length > 0 && (
-                        <div
+                        <p
                           role="alert"
-                          className="flex items-start gap-2.5 rounded-[2px] border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200"
+                          className="flex items-start gap-2 text-xs text-[var(--portal-text-secondary)]"
                         >
-                          <AlertTriangle size={15} className="mt-0.5 shrink-0 text-rose-400" />
-                          <div>
-                            <p className="font-semibold">Inscripción bloqueada por documentación:</p>
-                            <ul className="mt-1 list-disc pl-4 space-y-0.5 text-rose-300">
-                              {insc.motivos.map((m) => (
-                                <li key={m}>{m}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
+                          <AlertTriangle
+                            size={14}
+                            className="mt-0.5 shrink-0 text-[var(--portal-danger-text)]"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            Inscripción bloqueada por documentación: {insc.motivos.join(' · ')}
+                          </span>
+                        </p>
                       )}
 
                       {insc.habilitadoExcepcionalmenteHasta && (
-                        <div className="rounded-[2px] border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                        <div className="rounded-[var(--radius-control)] bg-[var(--portal-warning-bg)] px-3 py-2 text-xs text-[var(--portal-warning-text)]">
                           Habilitado excepcionalmente hasta el{' '}
                           <span className="tabular-nums">
                             {isoADisplay(insc.habilitadoExcepcionalmenteHasta)}
@@ -270,9 +269,11 @@ export function PortalDocumentacionPage() {
                       )}
 
                       {insc.documentos.length === 0 ? (
-                        <p className="text-xs text-slate-400">Esta disciplina no exige documentación.</p>
+                        <p className="text-xs text-[var(--portal-text-muted)]">
+                          Esta disciplina no exige documentación.
+                        </p>
                       ) : (
-                        <ul className="divide-y divide-slate-300/[0.08] rounded-[2px] border border-slate-300/[0.10] bg-[#070b14]">
+                        <ul className="divide-y divide-[var(--portal-border-subtle)] rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-white/[0.015]">
                           {insc.documentos.map((doc) => {
                             const docMeta = DOC_TONE[doc.estado];
                             const isSelected = docSeleccionado?.tipoDocumento === doc.tipoDocumento;
@@ -283,28 +284,25 @@ export function PortalDocumentacionPage() {
                                 className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 text-sm"
                               >
                                 <div className="min-w-0">
-                                  <p className="font-medium text-slate-100">
+                                  <p className="font-medium text-[var(--portal-text-primary)]">
                                     {doc.etiqueta}
                                     {doc.origen === 'CATEGORIA' && (
-                                      <span className="ml-1.5 text-xs font-normal text-slate-400">
+                                      <span className="ml-1.5 text-xs font-normal text-[var(--portal-text-muted)]">
                                         (por categoría)
                                       </span>
                                     )}
                                   </p>
-                                  <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
+                                  <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)] tabular-nums">
                                     {detalleDocumento(doc)}
                                   </p>
                                 </div>
 
-                                <div className="flex items-center gap-2.5">
-                                  <PortalTag tone={docMeta.tone} dot>
-                                    {docMeta.label}
-                                  </PortalTag>
-                                  {doc.estado !== 'VIGENTE' && enRevision.has(doc.tipoDocumento) ? (
+                                <div className="flex shrink-0 items-center justify-end gap-3">
+                                  {enRevision.has(doc.tipoDocumento) ? (
                                     <PortalTag tone="pending" dot>
                                       En revisión
                                     </PortalTag>
-                                  ) : doc.estado !== 'VIGENTE' && (
+                                  ) : (
                                     <PortalButton
                                       variant={isSelected ? 'primary' : 'secondary'}
                                       size="sm"
@@ -314,6 +312,11 @@ export function PortalDocumentacionPage() {
                                       {doc.estado === 'FALTANTE' ? 'Cargar' : 'Renovar'}
                                     </PortalButton>
                                   )}
+                                  <div className="sm:flex sm:w-[92px] sm:justify-end">
+                                    <PortalTag tone={docMeta.tone} dot>
+                                      {docMeta.label}
+                                    </PortalTag>
+                                  </div>
                                 </div>
                               </li>
                             );
@@ -329,12 +332,12 @@ export function PortalDocumentacionPage() {
 
           {/* Formulario inline nativo oscuro para carga o renovación */}
           {docSeleccionado && (
-            <PortalSurface className="border-blue-400/35 bg-[#0b1322] p-5">
-              <div className="mb-4 flex items-center justify-between gap-3 border-b border-blue-400/15 pb-3">
+            <PortalSurface className="p-5">
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--portal-border-subtle)] pb-3">
                 <div className="flex items-center gap-2">
-                  <FilePlus2 size={16} className="text-blue-400" />
-                  <h3 className="text-sm font-semibold text-white">
-                    Presentar: <span className="text-blue-300">{docSeleccionado.etiqueta}</span>
+                  <FilePlus2 size={16} className="text-[var(--portal-text-muted)]" />
+                  <h3 className="text-sm font-semibold text-[var(--portal-text-primary)]">
+                    Presentar: <span className="text-[var(--portal-text-secondary)]">{docSeleccionado.etiqueta}</span>
                   </h3>
                 </div>
                 <PortalButton variant="ghost" size="sm" onClick={cancelarCarga}>
@@ -361,7 +364,7 @@ export function PortalDocumentacionPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor={`archivo-${personaId}`}
-                    className="block text-xs font-medium text-slate-300"
+                    className="block text-xs font-medium text-[var(--portal-text-secondary)]"
                   >
                     Archivo (PDF o imagen) *
                   </label>
@@ -374,9 +377,9 @@ export function PortalDocumentacionPage() {
                       setArchivo(e.target.files?.[0] ?? null);
                       if (errorArchivo) setErrorArchivo(null);
                     }}
-                    className="block w-full rounded-[2px] border border-slate-300/[0.15] bg-[#070b14] p-2 text-xs text-slate-300 file:mr-3 file:rounded-[2px] file:border file:border-blue-400/30 file:bg-blue-600 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-blue-500 cursor-pointer"
+                    className="block w-full rounded-[var(--radius-control)] border border-[var(--portal-border-input)] bg-[var(--portal-input-bg)] p-2 text-xs text-[var(--portal-text-secondary)] file:mr-3 file:rounded-[var(--radius-control)] file:border-0 file:bg-[var(--portal-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-[var(--portal-accent-hover)] cursor-pointer"
                   />
-                  {errorArchivo && <p className="text-xs text-rose-400">{errorArchivo}</p>}
+                  {errorArchivo && <p className="text-xs text-[var(--portal-danger-text)]">{errorArchivo}</p>}
                 </div>
 
                 <div className="flex justify-end gap-2.5 pt-2">
@@ -394,31 +397,31 @@ export function PortalDocumentacionPage() {
 
           {/* Historial de archivos cargados */}
           {historial && historial.length > 0 && (
-            <PortalSurface variant="muted" className="p-4">
-              <p className="mb-2.5 text-xs font-semibold text-slate-300">
+            <PortalSurface className="p-4 sm:p-5">
+              <p className="mb-2.5 text-xs font-semibold text-[var(--portal-text-primary)]">
                 Historial de archivos presentados ({historial.length})
               </p>
-              <ul className="divide-y divide-slate-300/[0.08]">
+              <ul className="divide-y divide-[var(--portal-border-subtle)]">
                 {historial.map((doc) => (
                   <li
                     key={doc.id}
                     className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs"
                   >
-                    <span className="font-medium text-slate-200">
+                    <span className="font-medium text-[var(--portal-text-primary)]">
                       {doc.tipo}
                       {doc.archivoNombre && (
                         <a
                           href={`${env.apiUrl}/documentacion/${doc.id}/archivo`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2.5 inline-flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                          className="ml-2.5 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-white"
                         >
                           <span>Ver archivo</span>
                           <ExternalLink size={11} />
                         </a>
                       )}
                     </span>
-                    <span className="flex flex-wrap items-center gap-2 text-slate-400 tabular-nums">
+                    <span className="flex flex-wrap items-center gap-2 text-[var(--portal-text-muted)] tabular-nums">
                       <EstadoRevision doc={doc} />
                       {doc.fechaVencimiento
                         ? `Vence: ${isoADisplay(doc.fechaVencimiento)}`
@@ -450,7 +453,9 @@ function EstadoRevision({ doc }: { doc: Documentacion }) {
         <PortalTag tone="danger" dot>
           Rechazado
         </PortalTag>
-        {doc.motivoRechazo && <span className="text-rose-300/90">{doc.motivoRechazo}</span>}
+        {doc.motivoRechazo && (
+          <span className="text-[var(--portal-danger-text)]">{doc.motivoRechazo}</span>
+        )}
       </span>
     );
   }

@@ -3,9 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, MailWarning } from 'lucide-react';
-import { Button, Card, Input, Spinner } from '@/components/ui';
+import {
+  PortalButton,
+  PortalFieldInput,
+  PortalSpinner,
+} from '@/features/portal-socio/components/PortalUI';
 import { ROUTES } from '@/routes/paths';
 import { authApi } from '../api/auth.api';
+import { MarcoAcceso } from '../components/MarcoAcceso';
 import {
   elegirContrasenaSchema,
   type ElegirContrasenaFormValues,
@@ -70,99 +75,110 @@ export function VerificarEmailPage() {
   const irAlLogin = (
     <Link
       to={ROUTES.login}
-      className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+      className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-4 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--portal-surface-0)]"
     >
       Ir a iniciar sesión
     </Link>
   );
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4">
-      <Card className="w-full max-w-sm p-8">
-        <div className="mb-6 text-center">
-          <h1 className="text-xl font-semibold text-slate-900">SocialClub</h1>
-          <p className="mt-1 text-sm text-slate-500">Verificación de email</p>
+    <MarcoAcceso subtitulo="Verificación de email">
+      {estado.tipo === 'cargando' && (
+        <div className="flex justify-center py-6">
+          <PortalSpinner />
         </div>
+      )}
 
-        {estado.tipo === 'cargando' && (
-          <div className="flex justify-center py-6">
-            <Spinner />
-          </div>
-        )}
+      {estado.tipo === 'invalido' && (
+        <div role="alert" className="text-center">
+          <MailWarning
+            className="mx-auto text-[var(--portal-warning-text)]"
+            size={32}
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-sm text-[var(--portal-text-primary)]">{estado.mensaje}</p>
+          {irAlLogin}
+        </div>
+      )}
 
-        {estado.tipo === 'invalido' && (
-          <div role="alert" className="text-center">
-            <MailWarning className="mx-auto text-amber-600" size={32} aria-hidden="true" />
-            <p className="mt-3 text-sm text-slate-700">{estado.mensaje}</p>
-            {irAlLogin}
-          </div>
-        )}
+      {estado.tipo === 'verificado' && (
+        <div role="status" className="text-center">
+          <CheckCircle2
+            className="mx-auto text-[var(--portal-success-text)]"
+            size={32}
+            aria-hidden="true"
+          />
+          <p className="mt-3 text-sm text-[var(--portal-text-primary)]">{estado.mensaje}</p>
+          {irAlLogin}
+        </div>
+      )}
 
-        {estado.tipo === 'verificado' && (
-          <div role="status" className="text-center">
-            <CheckCircle2 className="mx-auto text-emerald-600" size={32} aria-hidden="true" />
-            <p className="mt-3 text-sm text-slate-700">{estado.mensaje}</p>
-            {irAlLogin}
-          </div>
-        )}
+      {estado.tipo === 'listo' && (
+        <div className="space-y-4">
+          <p className="text-sm text-[var(--portal-text-secondary)]">
+            Hola,{' '}
+            <span className="font-medium text-[var(--portal-text-primary)]">
+              {estado.datos.nombre}
+            </span>
+            .{' '}
+            {estado.datos.requiereContrasena
+              ? 'Elegí tu contraseña para activar tu cuenta.'
+              : 'Confirmá tu email para poder iniciar sesión.'}
+          </p>
+          <p className="rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] px-3 py-2 text-sm text-[var(--portal-text-primary)]">
+            {estado.datos.email}
+          </p>
 
-        {estado.tipo === 'listo' && (
-          <div className="space-y-4">
-            <p className="text-sm text-slate-700">
-              Hola, <span className="font-medium">{estado.datos.nombre}</span>.{' '}
-              {estado.datos.requiereContrasena
-                ? 'Elegí tu contraseña para activar tu cuenta.'
-                : 'Confirmá tu email para poder iniciar sesión.'}
-            </p>
-            <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
-              {estado.datos.email}
-            </p>
-
-            {estado.datos.requiereContrasena ? (
-              <form className="space-y-4" onSubmit={handleSubmit(verificar)} noValidate>
-                <Input
-                  id="password"
-                  type="password"
-                  label="Contraseña"
-                  autoComplete="new-password"
-                  error={errors.password?.message}
-                  {...register('password')}
-                />
-                <Input
-                  id="confirmarPassword"
-                  type="password"
-                  label="Repetí la contraseña"
-                  autoComplete="new-password"
-                  error={errors.confirmarPassword?.message}
-                  {...register('confirmarPassword')}
-                />
-                <p className="text-xs text-slate-500">
-                  Mínimo 8 caracteres, con mayúscula, minúscula, número y un carácter especial.
+          {estado.datos.requiereContrasena ? (
+            <form className="space-y-4" onSubmit={handleSubmit(verificar)} noValidate>
+              <PortalFieldInput
+                id="password"
+                type="password"
+                label="Contraseña"
+                autoComplete="new-password"
+                error={errors.password?.message}
+                {...register('password')}
+              />
+              <PortalFieldInput
+                id="confirmarPassword"
+                type="password"
+                label="Repetí la contraseña"
+                autoComplete="new-password"
+                error={errors.confirmarPassword?.message}
+                {...register('confirmarPassword')}
+              />
+              <p className="text-xs text-[var(--portal-text-muted)]">
+                Mínimo 8 caracteres, con mayúscula, minúscula, número y un carácter especial.
+              </p>
+              {errorServidor && (
+                <p
+                  role="alert"
+                  className="rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] px-3 py-2 text-sm text-[var(--portal-danger-text)]"
+                >
+                  {errorServidor}
                 </p>
-                {errorServidor && (
-                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorServidor}
-                  </p>
-                )}
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
-                  {isSubmitting ? 'Guardando…' : 'Activar mi cuenta'}
-                </Button>
-              </form>
-            ) : (
-              <>
-                {errorServidor && (
-                  <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-                    {errorServidor}
-                  </p>
-                )}
-                <Button className="w-full" onClick={() => void verificar()}>
-                  Verificar mi email
-                </Button>
-              </>
-            )}
-          </div>
-        )}
-      </Card>
-    </div>
+              )}
+              <PortalButton type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? 'Guardando…' : 'Activar mi cuenta'}
+              </PortalButton>
+            </form>
+          ) : (
+            <>
+              {errorServidor && (
+                <p
+                  role="alert"
+                  className="rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] px-3 py-2 text-sm text-[var(--portal-danger-text)]"
+                >
+                  {errorServidor}
+                </p>
+              )}
+              <PortalButton className="w-full" onClick={() => void verificar()}>
+                Verificar mi email
+              </PortalButton>
+            </>
+          )}
+        </div>
+      )}
+    </MarcoAcceso>
   );
 }

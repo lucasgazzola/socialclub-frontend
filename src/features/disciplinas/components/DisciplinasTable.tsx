@@ -41,19 +41,19 @@ export function DisciplinasTable({ disciplinas, puedeMutar, accionesDeshabilitad
   return (
     <Card className="overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-190 text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-slate-200/80 bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th className="px-5 py-3 font-semibold">Nombre</th>
-              <th className="px-5 py-3 font-semibold">Descripción</th>
-              <th className="px-5 py-3 font-semibold">Género</th>
-              <th className="px-5 py-3 font-semibold">Edad</th>
-              <th className="px-5 py-3 font-semibold">Documentación</th>
-              <th className="px-5 py-3 font-semibold">Estado</th>
-              <th className="px-5 py-3 text-right font-semibold">Acciones</th>
+              <th className="px-5 py-3.5">Nombre</th>
+              <th className="px-5 py-3.5">Descripción</th>
+              <th className="px-5 py-3.5">Género</th>
+              <th className="px-5 py-3.5">Edad</th>
+              <th className="px-5 py-3.5">Documentación</th>
+              <th className="px-5 py-3.5">Estado</th>
+              <th className="px-5 py-3.5 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {disciplinas.map((disciplina) => {
               const rangoEdad = disciplina.edadMinima !== null && disciplina.edadMinima !== undefined
                 ? `${disciplina.edadMinima}–${disciplina.edadMaxima ?? '∞'}`
@@ -61,9 +61,9 @@ export function DisciplinasTable({ disciplinas, puedeMutar, accionesDeshabilitad
                   ? `hasta ${disciplina.edadMaxima}`
                   : 'Sin límite';
               return (
-                <tr key={disciplina.id} className="transition-colors hover:bg-slate-50/70">
-                  <td className="px-5 py-4 font-semibold text-slate-900">{disciplina.nombre}</td>
-                  <td className="max-w-55 px-5 py-4 text-slate-500">
+                <tr key={disciplina.id} className="border-b border-slate-100 transition-colors last:border-b-0 hover:bg-slate-50/70">
+                  <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-slate-900">{disciplina.nombre}</td>
+                  <td className="max-w-[180px] px-5 py-3.5 text-slate-500">
                     {disciplina.descripcion ? (
                       <div className="flex items-center">
                         <span
@@ -78,25 +78,25 @@ export function DisciplinasTable({ disciplinas, puedeMutar, accionesDeshabilitad
                       '—'
                     )}
                   </td>
-                  <td className="px-5 py-4 text-slate-600">{disciplina.genero ? GENERO_DISCIPLINA_LABELS[disciplina.genero] : 'Sin restricción'}</td>
-                  <td className="px-5 py-4 text-slate-600">{rangoEdad}</td>
-                  <td className="px-5 py-4 text-slate-600">
+                  <td className="whitespace-nowrap px-5 py-3.5 text-slate-600">{disciplina.genero ? GENERO_DISCIPLINA_LABELS[disciplina.genero] : 'Sin restricción'}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-slate-600 tabular-nums">{rangoEdad}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-slate-600">
                     {disciplina.solicitaDocumentacion ? `${disciplina.requerimientosDoc.length} tipo(s)` : 'No requiere'}
                   </td>
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-3.5">
                     <Badge variant={disciplina.activo ? 'success' : 'secondary'}>{disciplina.activo ? 'Activa' : 'Inactiva'}</Badge>
                   </td>
-                  <td className="px-5 py-4">
-                    <div className="flex justify-end gap-1.5">
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
                       <Link
                         to={ROUTES.categoriasDisciplina(disciplina.id)}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100/80 hover:text-slate-900"
                       >
-                        <Layers size={14} /> Categorías ({disciplina.categorias.length})
+                        <Layers size={14} aria-hidden="true" /> Categorías ({disciplina.categorias.length})
                       </Link>
                       {puedeMutar && (<>
                         <Button type="button" variant="ghost" size="sm" disabled={accionesDeshabilitadas} onClick={() => onEditar(disciplina)} className="text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-                          <Pencil size={14} /> Editar
+                          <Pencil size={14} aria-hidden="true" /> Editar
                         </Button>
                         <Button
                           type="button"
@@ -104,9 +104,9 @@ export function DisciplinasTable({ disciplinas, puedeMutar, accionesDeshabilitad
                           size="sm"
                           disabled={accionesDeshabilitadas}
                           onClick={() => onCambiarEstado(disciplina)}
-                          className={`w-28 justify-start ${disciplina.activo ? 'hover:bg-rose-50 hover:text-rose-700' : 'hover:bg-emerald-50 hover:text-emerald-700'}`}
+                          className={`w-28 justify-start text-slate-600 ${disciplina.activo ? 'hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100' : 'hover:bg-emerald-50 hover:text-emerald-700 active:bg-emerald-100'}`}
                         >
-                          {disciplina.activo ? <Trash2 size={14} /> : <RotateCcw size={14} />}
+                          {disciplina.activo ? <Trash2 size={14} aria-hidden="true" /> : <RotateCcw size={14} aria-hidden="true" />}
                           {disciplina.activo ? 'Dar de baja' : 'Reactivar'}
                         </Button>
                       </>)}

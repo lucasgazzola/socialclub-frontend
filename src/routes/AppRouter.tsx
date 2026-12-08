@@ -23,7 +23,6 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { ParticipantesPage } from '@/features/inscripcion/pages/ParticipantesPage';
 import { SolicitudesInscripcionPage } from '@/features/inscripcion/pages/SolicitudesInscripcionPage';
 import { NotificacionesPage } from '@/features/documentacion/pages/NotificacionesPage';
-import { SolicitarReservaPage } from '@/features/reservas/pages/SolicitarReservaPage';
 import { SolicitudesReservaPage } from '@/features/reservas/pages/SolicitudesReservaPage';
 import { RegistrarPagoDeportivoPage } from '@/features/pagos/pages/RegistrarPagoDeportivoPage';
 import { HistorialDeportivoPage } from '@/features/pagos/pages/HistorialDeportivoPage';
@@ -39,10 +38,12 @@ import { PortalInicioPage } from '@/features/portal-socio/pages/PortalInicioPage
 import { PortalEntradasPage } from '@/features/portal-socio/pages/PortalEntradasPage';
 import { PortalEventosPage } from '@/features/portal-socio/pages/PortalEventosPage';
 import { PortalComprarEntradasPage } from '@/features/portal-socio/pages/PortalComprarEntradasPage';
-import { PortalCuotasPage } from '@/features/portal-socio/pages/PortalCuotasPage';
+import { PortalCuotaSocialPage } from '@/features/portal-socio/pages/PortalCuotaSocialPage';
+import { PortalCuotasDeportivasPage } from '@/features/portal-socio/pages/PortalCuotasDeportivasPage';
 import { PortalInscripcionPage } from '@/features/portal-socio/pages/PortalInscripcionPage';
 import { PortalDocumentacionPage } from '@/features/portal-socio/pages/PortalDocumentacionPage';
 import { PortalReservasPage } from '@/features/portal-socio/pages/PortalReservasPage';
+import { PortalSolicitarReservaPage } from '@/features/portal-socio/pages/PortalSolicitarReservaPage';
 import { PortalPerfilPage } from '@/features/portal-socio/pages/PortalPerfilPage';
 import { PortalCambiarContrasenaPage } from '@/features/portal-socio/pages/PortalCambiarContrasenaPage';
 import { PortalResultadoPagoPage } from '@/features/portal-socio/pages/PortalResultadoPagoPage';
@@ -73,7 +74,11 @@ export function AppRouter() {
             <Route path="entradas" element={<PortalEntradasPage />} />
             <Route path="eventos" element={<PortalEventosPage />} />
             <Route path="eventos/:eventoId/entradas" element={<PortalComprarEntradasPage />} />
-            <Route path="cuotas" element={<PortalCuotasPage />} />
+            <Route path="cuotas">
+              <Route index element={<Navigate to={ROUTES.miCuotaSocial} replace />} />
+              <Route path="social" element={<PortalCuotaSocialPage />} />
+              <Route path="deportiva" element={<PortalCuotasDeportivasPage />} />
+            </Route>
             <Route path="disciplinas">
               <Route index element={<Navigate to={ROUTES.solicitarInscripcion} replace />} />
               <Route path="solicitar" element={<PortalInscripcionPage />} />
@@ -81,7 +86,7 @@ export function AppRouter() {
               <Route path="documentacion" element={<PortalDocumentacionPage />} />
             </Route>
             <Route path="reservas" element={<PortalReservasPage />} />
-            <Route path="reservas/solicitar" element={<SolicitarReservaPage />} />
+            <Route path="reservas/solicitar" element={<PortalSolicitarReservaPage />} />
             <Route path="perfil" element={<PortalPerfilPage />} />
             <Route path="perfil/cambiar-contrasena" element={<PortalCambiarContrasenaPage />} />
           </Route>
@@ -107,12 +112,22 @@ export function AppRouter() {
             <Route path="cuotas/deportiva/cobrar" element={<RegistrarPagoDeportivoPage />} />
             <Route path="cuotas/deportiva/historial" element={<HistorialDeportivoPage />} />
             <Route path="cuotas/deportiva/morosos" element={<MorososCuotaDeportivaPage />} />
-            <Route path="reportes/estado-financiero" element={<EstadoFinancieroPage />} />
-            <Route path="reportes/asistencia-eventos" element={<ReporteAsistenciaPage />} />
             <Route path="reservas/solicitudes" element={<SolicitudesReservaPage />} />
             <Route path="espacios" element={<EspaciosPage />} />
             <Route path="eventos/:eventoId/validar" element={<ValidarAccesoPage />} />
             <Route path="entradas/validar" element={<ValidarAccesoPage />} />
+          </Route>
+
+          <Route
+            element={
+              <ProtectedRoute
+                rolesPermitidos={['ADMIN', 'COLABORADOR']}
+                permisosRequeridos={['reportes:ver']}
+              />
+            }
+          >
+            <Route path="reportes/estado-financiero" element={<EstadoFinancieroPage />} />
+            <Route path="reportes/asistencia-eventos" element={<ReporteAsistenciaPage />} />
           </Route>
 
           <Route

@@ -2,7 +2,7 @@ import { Badge, type BadgeVariant } from '@/components/ui';
 import { ETIQUETA_ESTADO_RESERVA, type EstadoReserva } from '../types';
 
 const VARIANTE: Record<EstadoReserva, BadgeVariant> = {
-  PENDIENTE_APROBACION: 'brand',
+  PENDIENTE_APROBACION: 'warning',
   APROBADA_PENDIENTE_PAGO: 'warning',
   CONFIRMADA: 'success',
   RECHAZADA: 'danger',

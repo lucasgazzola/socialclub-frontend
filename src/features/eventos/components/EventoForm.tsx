@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, Loader2, Save, X } from 'lucide-react';
 import { Button, DateTimeInput, Input, Select, ModalActions } from '@/components/ui';
 import {
   crearEventoSchema,
@@ -191,11 +191,11 @@ export function EventoForm({ onSubmit, submitLabel = 'Guardar', onCancel, modo =
           Imagen del evento (solo vista previa local)
         </label>
         <p className="mb-2 text-xs text-slate-500">
-          La imagen se guarda solo en memoria local para esta sesión y no se sube al servidor.
+          Dimensión recomendada: 380 × 380 px. La imagen se guarda solo en memoria local para esta sesión y no se sube al servidor.
         </p>
         {imagePreviewSrc ? (
           <div className="relative inline-block overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-2">
-            <img src={imagePreviewSrc} alt="Vista previa" className="h-32 w-48 object-cover rounded-lg" />
+            <img src={imagePreviewSrc} alt="Vista previa" className="h-36 w-36 object-cover rounded-lg" />
             {/* Solo permitir quitar si es una imagen local elegida; la del backend es de referencia */}
             {previewUrl && (
               <button
@@ -272,7 +272,7 @@ export function EventoForm({ onSubmit, submitLabel = 'Guardar', onCancel, modo =
         <input
           id="requiereEntrada"
           type="checkbox"
-          className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+          className="h-4 w-4 rounded border-slate-300 accent-brand-600 text-brand-600 focus:ring-brand-500"
           {...register('requiereEntrada')}
           disabled={esEdicion && entradasVendidas > 0}
         />
@@ -488,6 +488,11 @@ export function EventoForm({ onSubmit, submitLabel = 'Guardar', onCancel, modo =
           </Button>
         )}
         <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Save size={14} aria-hidden="true" />
+          )}
           {isSubmitting ? 'Guardando…' : submitLabel}
         </Button>
       </ModalActions>

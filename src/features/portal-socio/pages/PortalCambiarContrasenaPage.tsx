@@ -56,7 +56,7 @@ export function PortalCambiarContrasenaPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[960px] space-y-6">
       <PortalTitleBar
         title="Cambiar contraseña"
         summary="Actualizá tu clave confirmando la contraseña actual. Al guardar se cerrará la sesión."
@@ -67,7 +67,7 @@ export function PortalCambiarContrasenaPage() {
           {mensajeExito && (
             <div
               role="status"
-              className="flex items-center gap-3 rounded-[2px] border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200"
+              className="flex items-center gap-3 rounded-[var(--radius-control)] border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
               <span>{mensajeExito}</span>
@@ -77,9 +77,9 @@ export function PortalCambiarContrasenaPage() {
           {mensajeError && (
             <div
               role="alert"
-              className="flex items-center gap-3 rounded-[2px] border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-200"
+              className="flex items-center gap-3 rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] p-3.5 text-sm text-[var(--portal-danger-text)]"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--portal-danger-text)]" />
               <span>{mensajeError}</span>
             </div>
           )}
@@ -114,13 +114,10 @@ export function PortalCambiarContrasenaPage() {
             {...register('confirmarNuevaContrasena')}
           />
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-slate-300/[0.08] pt-5">
+          <div className="flex items-center border-t border-[var(--portal-border-subtle)] pt-5">
             <PortalButton type="submit" variant="primary" disabled={isPending}>
               <KeyRound size={15} />
               {isPending ? 'Actualizando…' : 'Actualizar contraseña'}
-            </PortalButton>
-            <PortalButton variant="ghost" onClick={() => navigate(ROUTES.perfil)}>
-              Cancelar
             </PortalButton>
           </div>
         </form>

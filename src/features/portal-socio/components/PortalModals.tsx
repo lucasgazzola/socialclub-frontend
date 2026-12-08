@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+﻿import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -77,28 +77,32 @@ export function PortalConfirmarPagoModal({
       size="md"
     >
       <div className="space-y-4">
-        <div className="rounded-[2px] border border-slate-300/[0.12] bg-[#070b14] p-4">
-          <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-[var(--radius-card)] bg-[var(--portal-surface-2)] p-4">
+          <div className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--portal-text-muted)]">
             {titulo}
           </div>
-          <div className="mt-1 text-sm font-semibold text-white">{detalle}</div>
-          <div className="mt-3 flex items-center justify-between border-t border-slate-300/[0.08] pt-3">
-            <span className="text-sm font-medium text-slate-300">Monto total</span>
-            <span className="text-lg font-semibold text-blue-400 tabular-nums">
+          <div className="mt-1 text-sm font-semibold text-[var(--portal-text-primary)]">
+            {detalle}
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-[var(--portal-border-subtle)] pt-3">
+            <span className="text-sm font-medium text-[var(--portal-text-secondary)]">
+              Monto total
+            </span>
+            <span className="text-lg font-semibold text-[var(--portal-text-primary)] tabular-nums">
               ${total.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
             </span>
           </div>
         </div>
 
-        <div className="flex items-start gap-2.5 rounded-[2px] border border-blue-400/25 bg-blue-500/[0.08] p-3 text-xs text-blue-200">
-          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-blue-400" />
+        <div className="flex items-start gap-2.5 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3 text-xs text-[var(--portal-text-secondary)]">
+          <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-400" />
           <span>
             Pago protegido: los datos de tu tarjeta se cargan en Mercado Pago, nunca en
             SocialClub. Tenés 30 minutos para completarlo.
           </span>
         </div>
 
-        <div className="flex justify-end gap-2.5 border-t border-slate-300/[0.10] pt-4">
+        <div className="flex justify-end gap-2.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <PortalButton variant="secondary" size="sm" onClick={onClose} disabled={isLoading}>
             Cancelar
           </PortalButton>
@@ -153,13 +157,13 @@ export function PortalEventoDetalleModal({
       size="lg"
     >
       <div className="space-y-5" data-testid="evento-detalle-modal">
-        <div className="relative overflow-hidden rounded-[2px] border border-slate-300/[0.12] bg-[#070b14]">
+        <div className="relative flex justify-center overflow-hidden rounded-[var(--radius-card)] bg-[var(--portal-surface-2)]">
           <PortalEventoVisual
             nombre={evento.nombre}
             imageUrl={evento.imageUrl}
             tempImageUrl={evento.tempImageUrl}
             logoSize={64}
-            className="aspect-16/9 max-h-48 w-full"
+            className="aspect-square w-[min(100%,380px)]"
           />
           <div className="absolute top-2.5 right-2.5">
             <PortalTag tone={estaHabilitadoComprar ? 'active' : 'neutral'} dot={estaHabilitadoComprar}>
@@ -169,81 +173,113 @@ export function PortalEventoDetalleModal({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex items-start gap-3 rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3">
-            <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3">
+            <Calendar
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--portal-text-muted)]"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-[11px] font-medium text-slate-400">Fecha y hora</p>
-              <p className="mt-0.5 text-sm font-medium text-white tabular-nums">{fechaInicioTexto}</p>
+              <p className="text-[11px] font-medium text-[var(--portal-text-muted)]">
+                Fecha y hora
+              </p>
+              <p className="mt-0.5 text-sm font-medium text-[var(--portal-text-primary)] tabular-nums">
+                {fechaInicioTexto}
+              </p>
               {fechaFinTexto && (
-                <p className="mt-0.5 text-xs text-slate-400 tabular-nums">Fin: {fechaFinTexto}</p>
+                <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)] tabular-nums">
+                  Fin: {fechaFinTexto}
+                </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3">
+            <MapPin
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--portal-text-muted)]"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-[11px] font-medium text-slate-400">Lugar de acreditación</p>
-              <p className="mt-0.5 text-sm font-medium text-white">
+              <p className="text-[11px] font-medium text-[var(--portal-text-muted)]">
+                Lugar de acreditación
+              </p>
+              <p className="mt-0.5 text-sm font-medium text-[var(--portal-text-primary)]">
                 {evento.lugarAcreditacion || 'Sede del club'}
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3">
-            <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3">
+            <Ticket
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--portal-text-muted)]"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-[11px] font-medium text-slate-400">Entrada y valor</p>
-              <p className="mt-0.5 text-sm font-semibold text-white tabular-nums">
+              <p className="text-[11px] font-medium text-[var(--portal-text-muted)]">
+                Entrada y valor
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                 {!evento.requiereEntrada ? 'Acceso libre y gratuito' : precioTexto}
               </p>
               {precioSocioTexto && (
-                <p className="mt-0.5 text-xs font-medium text-blue-300 tabular-nums">
+                <p className="mt-0.5 text-xs font-medium text-[var(--portal-success-text)] tabular-nums">
                   {precioSocioTexto}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-start gap-3 rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3">
-            <Users className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+          <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3">
+            <Users
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--portal-text-muted)]"
+              aria-hidden="true"
+            />
             <div>
-              <p className="text-[11px] font-medium text-slate-400">Disponibilidad</p>
+              <p className="text-[11px] font-medium text-[var(--portal-text-muted)]">
+                Disponibilidad
+              </p>
               {!evento.requiereEntrada ? (
-                <p className="mt-0.5 text-sm font-medium text-slate-200">Sin límite de capacidad</p>
+                <p className="mt-0.5 text-sm font-medium text-[var(--portal-text-secondary)]">
+                  Sin límite de capacidad
+                </p>
               ) : estaEnPeriodoVenta ? (
-                <p className="mt-0.5 text-sm font-medium text-white tabular-nums">
+                <p className="mt-0.5 text-sm font-medium text-[var(--portal-text-primary)] tabular-nums">
                   {evento.entradasDisponibles !== null && evento.entradasDisponibles !== undefined
                     ? `${evento.entradasDisponibles} disponibles`
                     : 'Disponibilidad abierta'}
                   {evento.capacidadMaxima ? ` (cap. ${evento.capacidadMaxima})` : ''}
                 </p>
               ) : estadoVisual.key === 'VENTA_PROXIMA' ? (
-                <p className="mt-0.5 text-sm font-medium text-amber-300">Venta próxima a iniciar</p>
+                <p className="mt-0.5 text-sm font-medium text-[var(--portal-warning-text)]">
+                  Venta próxima a iniciar
+                </p>
               ) : estadoVisual.key === 'AGOTADO' ? (
-                <p className="mt-0.5 text-sm font-medium text-rose-400">Entradas agotadas</p>
+                <p className="mt-0.5 text-sm font-medium text-[var(--portal-danger-text)]">
+                  Entradas agotadas
+                </p>
               ) : (
-                <p className="mt-0.5 text-sm font-medium text-slate-400">No disponible</p>
+                <p className="mt-0.5 text-sm font-medium text-[var(--portal-text-muted)]">
+                  No disponible
+                </p>
               )}
             </div>
           </div>
         </div>
 
         {evento.requiereEntrada && (inicioVentaTexto || finVentaTexto) && (
-          <div className="rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3.5 text-xs text-slate-300">
-            <div className="flex items-center gap-1.5 font-medium text-white">
-              <Clock size={14} className="text-blue-400" />
+          <div className="rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3.5 text-xs text-[var(--portal-text-secondary)]">
+            <div className="flex items-center gap-1.5 font-medium text-[var(--portal-text-primary)]">
+              <Clock size={14} className="text-[var(--portal-text-muted)]" />
               <span>Ventana de venta</span>
             </div>
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 tabular-nums">
               {inicioVentaTexto && (
                 <p>
-                  <span className="text-slate-400">Inicio:</span> {inicioVentaTexto}
+                  <span className="text-[var(--portal-text-muted)]">Inicio:</span> {inicioVentaTexto}
                 </p>
               )}
               {finVentaTexto && (
                 <p>
-                  <span className="text-slate-400">Cierre:</span> {finVentaTexto}
+                  <span className="text-[var(--portal-text-muted)]">Cierre:</span> {finVentaTexto}
                 </p>
               )}
             </div>
@@ -251,20 +287,20 @@ export function PortalEventoDetalleModal({
         )}
 
         <div className="space-y-1.5">
-          <h3 className="text-xs font-medium text-slate-400">Descripción</h3>
-          <p className="whitespace-pre-line rounded-[2px] border border-slate-300/[0.08] bg-[#070b14] p-3.5 text-sm leading-relaxed text-slate-300">
+          <h3 className="text-xs font-medium text-[var(--portal-text-muted)]">Descripción</h3>
+          <p className="whitespace-pre-line rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3.5 text-sm leading-relaxed text-[var(--portal-text-secondary)]">
             {evento.descripcion || 'Sin descripción detallada disponible para esta actividad.'}
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-300/[0.10] pt-4">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <PortalButton variant="secondary" size="sm" onClick={onClose}>
             Cerrar
           </PortalButton>
           {estaHabilitadoComprar && (
             <Link
               to={ROUTES.comprarEntradas(evento.id)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[2px] border border-blue-400/35 bg-blue-600 px-3.5 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-blue-500 active:scale-[0.97]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] border border-white/10 bg-[var(--portal-accent)] px-3.5 text-xs font-medium text-white transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 active:scale-[0.97]"
             >
               <Ticket size={14} />
               Comprar entradas
@@ -376,7 +412,9 @@ export function PortalSolicitarInscripcionModal({
         data-testid="form-solicitar-inscripcion"
       >
         {disciplina.descripcion && (
-          <p className="text-xs leading-relaxed text-slate-400">{disciplina.descripcion}</p>
+          <p className="text-xs leading-relaxed text-[var(--portal-text-secondary)]">
+            {disciplina.descripcion}
+          </p>
         )}
 
         {tieneCategorias && (
@@ -397,11 +435,11 @@ export function PortalSolicitarInscripcionModal({
         )}
 
         <div
-          className="rounded-[2px] border border-slate-300/[0.12] bg-[#070b14] p-4"
+          className="rounded-[var(--radius-card)] bg-[var(--portal-surface-2)] p-4"
           data-testid="arancel-mensual-info"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            <span className="text-[11px] font-medium uppercase tracking-[0.04em] text-[var(--portal-text-muted)]">
               Arancel mensual
             </span>
             {disciplina.descuentoSocioPorcentaje > 0 && esSocio && (
@@ -410,28 +448,30 @@ export function PortalSolicitarInscripcionModal({
               </PortalTag>
             )}
           </div>
-          <div className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-white tabular-nums">
+          <div className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)] tabular-nums">
             ${arancelMostrado.toLocaleString('es-AR')}
-            <span className="ml-1 text-xs font-normal text-slate-400">/ mes</span>
+            <span className="ml-1 text-xs font-normal text-[var(--portal-text-muted)]">/ mes</span>
           </div>
         </div>
 
         <div className="space-y-2" data-testid="documentos-obligatorios-seccion">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-            <FileText size={14} className="text-blue-400" />
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--portal-text-secondary)]">
+            <FileText size={14} className="text-[var(--portal-text-muted)]" />
             <span>Documentación obligatoria</span>
           </div>
           {docsObligatorios.length === 0 ? (
-            <p className="text-xs text-slate-400">No requiere documentación previa obligatoria.</p>
+            <p className="text-xs text-[var(--portal-text-muted)]">
+              No requiere documentación previa obligatoria.
+            </p>
           ) : (
-            <ul className="divide-y divide-slate-300/[0.08] rounded-[2px] border border-slate-300/[0.10] bg-[#070b14]">
+            <ul className="divide-y divide-[var(--portal-border-subtle)] rounded-[var(--radius-card)] bg-[var(--portal-surface-2)]">
               {docsObligatorios.map((doc) => (
                 <li
                   key={doc.tipoDocumento}
                   className="flex items-center justify-between px-3 py-2 text-xs"
                 >
-                  <span className="font-medium text-slate-200">{doc.nombre}</span>
-                  <span className="text-slate-400 tabular-nums">
+                  <span className="font-medium text-[var(--portal-text-primary)]">{doc.nombre}</span>
+                  <span className="text-[var(--portal-text-muted)] tabular-nums">
                     {etiquetaPlazo(doc.plazoDiasTolerancia)}
                   </span>
                 </li>
@@ -441,12 +481,14 @@ export function PortalSolicitarInscripcionModal({
         </div>
 
         <div
-          className="space-y-3 rounded-[2px] border border-blue-400/20 bg-blue-500/[0.06] p-3"
+          className="space-y-3 rounded-[var(--radius-card)] bg-[var(--portal-surface-2)] p-3.5"
           data-testid="carga-documentacion-portal"
         >
           <div>
-            <p className="text-xs font-semibold text-slate-200">Adjuntar documentación (opcional)</p>
-            <p className="mt-0.5 text-[11px] text-slate-400">
+            <p className="text-xs font-semibold text-[var(--portal-text-primary)]">
+              Adjuntar documentación (opcional)
+            </p>
+            <p className="mt-0.5 text-[11px] text-[var(--portal-text-muted)]">
               Podés cargarla ahora o después desde «Mis solicitudes». Acepta PDF e imágenes.
             </p>
           </div>
@@ -467,23 +509,23 @@ export function PortalSolicitarInscripcionModal({
         </div>
 
         {tieneCategorias && !categoriaSeleccionadaId ? (
-          <div className="flex items-start gap-2 rounded-[2px] border border-slate-300/[0.12] bg-[#070b14] p-3 text-xs text-slate-300">
-            <Info size={15} className="mt-0.5 shrink-0 text-blue-400" />
+          <div className="flex items-start gap-2 rounded-[var(--radius-control)] bg-[var(--portal-surface-2)] p-3 text-xs text-[var(--portal-text-secondary)]">
+            <Info size={15} className="mt-0.5 shrink-0 text-[var(--portal-text-muted)]" />
             <span>
               Seleccioná una categoría para validar los requisitos de edad y género de tu cuenta.
             </span>
           </div>
         ) : !cumpleRestricciones ? (
           <div
-            className="flex items-start gap-2.5 rounded-[2px] border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200"
+            className="flex items-start gap-2.5 rounded-[var(--radius-control)] bg-[var(--portal-danger-bg)] p-3 text-xs text-[var(--portal-danger-text)]"
             data-testid="alerta-incumplimiento-restricciones"
           >
-            <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-400" />
+            <AlertCircle size={15} className="mt-0.5 shrink-0 text-[var(--portal-danger-text)]" />
             <div>
-              <p className="font-semibold text-rose-200">
+              <p className="font-semibold">
                 No cumplís las condiciones para esta categoría:
               </p>
-              <ul className="mt-1 list-inside list-disc space-y-0.5 text-rose-300">
+              <ul className="mt-1 list-inside list-disc space-y-0.5">
                 {motivosIncumplimiento.map((m, idx) => (
                   <li key={idx}>{m}</li>
                 ))}
@@ -492,7 +534,7 @@ export function PortalSolicitarInscripcionModal({
           </div>
         ) : (
           <div
-            className="flex items-center gap-2 rounded-[2px] border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs text-emerald-200"
+            className="flex items-center gap-2 rounded-[var(--radius-control)] bg-[var(--portal-success-bg)] p-3 text-xs text-[var(--portal-success-text)]"
             data-testid="alerta-cumple-restricciones"
           >
             <CheckCircle2 size={15} className="shrink-0 text-emerald-400" />
@@ -500,7 +542,7 @@ export function PortalSolicitarInscripcionModal({
           </div>
         )}
 
-        <div className="flex justify-end gap-2.5 border-t border-slate-300/[0.10] pt-4">
+        <div className="flex justify-end gap-2.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <PortalButton
             type="button"
             variant="secondary"
@@ -554,29 +596,29 @@ export function PortalBajaSocioModal({
       size="sm"
     >
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-[2px] border border-amber-400/25 bg-amber-500/10 p-3.5 text-amber-100">
+        <div className="flex items-start gap-3 rounded-[var(--radius-control)] bg-[var(--portal-warning-bg)] p-3.5 text-[var(--portal-warning-text)]">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
           <div className="space-y-1 text-xs">
             <p className="font-semibold">¿Estás seguro de que querés darte de baja?</p>
-            <p className="leading-relaxed text-amber-200/85">
+            <p className="leading-relaxed text-[var(--portal-text-secondary)]">
               Al confirmar, tu membresía pasará a estado <strong>Inactivo</strong> y dejarás de
               tener beneficios exclusivos para socios activos.
             </p>
           </div>
         </div>
 
-        <ul className="space-y-2 rounded-[2px] border border-slate-300/[0.10] bg-[#070b14] p-3 text-xs text-slate-300">
+        <ul className="space-y-2 rounded-[var(--radius-card)] bg-[var(--portal-surface-2)] p-3 text-xs text-[var(--portal-text-secondary)]">
           <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--portal-text-muted)]" />
             Tu usuario e historial de pagos y cuotas se conservan intactos.
           </li>
           <li className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-400" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--portal-text-muted)]" />
             Podrás solicitar re-asociarte desde este mismo panel en cualquier momento.
           </li>
         </ul>
 
-        <div className="flex justify-end gap-2.5 border-t border-slate-300/[0.10] pt-4">
+        <div className="flex justify-end gap-2.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <PortalButton variant="secondary" size="sm" onClick={onClose} disabled={isPending}>
             Cancelar
           </PortalButton>

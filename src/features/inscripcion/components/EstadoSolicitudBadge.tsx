@@ -17,7 +17,11 @@ const CONFIG: Record<EstadoSolicitudInscripcion, { label: string; variant: Badge
 export function EstadoSolicitudBadge({ estado, className }: Props) {
   const conf = CONFIG[estado] ?? { label: estado, variant: 'secondary' };
   return (
-    <Badge variant={conf.variant} className={className} data-testid={`badge-estado-${estado.toLowerCase()}`}>
+    <Badge
+      variant={conf.variant}
+      className={`whitespace-nowrap ${className ?? ''}`.trim()}
+      data-testid={`badge-estado-${estado.toLowerCase()}`}
+    >
       {conf.label}
     </Badge>
   );

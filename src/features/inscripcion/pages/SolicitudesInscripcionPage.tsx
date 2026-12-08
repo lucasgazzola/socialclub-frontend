@@ -40,15 +40,19 @@ type PestaniaEstado = 'PENDIENTE' | 'APROBADA' | 'RECHAZADA';
 function formatearFechaHora(iso: string): string {
   const fecha = new Date(iso);
   if (Number.isNaN(fecha.getTime())) return iso;
-  return fecha.toLocaleDateString('es-AR', {
+  const dia = fecha.toLocaleDateString('es-AR', {
     timeZone: 'America/Argentina/Buenos_Aires',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
+  });
+  const hora = fecha.toLocaleTimeString('es-AR', {
+    timeZone: 'America/Argentina/Buenos_Aires',
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   });
+  return `${dia} · ${hora}`;
 }
 
 function mensajeExitoAprobacion(res: AprobarSolicitudInscripcionResultado): string {
@@ -152,7 +156,7 @@ export function SolicitudesInscripcionPage() {
   };
 
   return (
-    <div className="space-y-6" data-testid="pagina-evaluar-solicitudes">
+    <div className="space-y-4" data-testid="pagina-evaluar-solicitudes">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -167,26 +171,28 @@ export function SolicitudesInscripcionPage() {
 
       {/* Controles de estado, búsqueda y filtro por disciplina */}
       <div className="space-y-3">
-        <StatusTabs<PestaniaEstado>
-          value={estadoFiltro}
-          onChange={(nuevo) => setEstadoFiltro(nuevo)}
-          aria-label="Estado de las solicitudes"
-          tabs={[
-            { value: 'PENDIENTE', label: 'Pendientes' },
-            { value: 'APROBADA', label: 'Aprobadas' },
-            { value: 'RECHAZADA', label: 'Rechazadas' },
-          ]}
-        />
+        <div>
+          <StatusTabs<PestaniaEstado>
+            value={estadoFiltro}
+            onChange={(nuevo) => setEstadoFiltro(nuevo)}
+            aria-label="Estado de las solicitudes"
+            tabs={[
+              { value: 'PENDIENTE', label: 'Pendientes' },
+              { value: 'APROBADA', label: 'Aprobadas' },
+              { value: 'RECHAZADA', label: 'Rechazadas' },
+            ]}
+          />
+        </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="w-full sm:max-w-sm">
+          <div className="w-full sm:max-w-xs">
             <Input
               id="busqueda-solicitudes-inscripcion"
               aria-label="Buscar por nombre, apellido o DNI"
               placeholder="Buscar por nombre, apellido o DNI..."
               value={textoBusqueda}
               onChange={(e) => setTextoBusqueda(e.target.value)}
-              leftIcon={<Search size={16} />}
+              leftIcon={<Search size={16} aria-hidden="true" />}
             />
           </div>
 
@@ -196,8 +202,8 @@ export function SolicitudesInscripcionPage() {
               aria-label="Filtrar por disciplina"
               value={disciplinaId ?? ''}
               onChange={(e) => setDisciplinaId(e.target.value ? Number(e.target.value) : undefined)}
-              leftIcon={<Filter size={16} />}
-              className="w-full sm:w-60"
+              leftIcon={<Filter size={16} aria-hidden="true" />}
+              className="w-full sm:w-56"
             >
               <option value="">Todas las disciplinas</option>
               {disciplinas.map((d) => (
@@ -211,13 +217,13 @@ export function SolicitudesInscripcionPage() {
       </div>
 
       {/* Listado de solicitudes */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs">
         {isLoading ? (
           <div className="flex justify-center py-12" data-testid="spinner-solicitudes-admin">
             <Spinner className="h-6 w-6" />
           </div>
         ) : isError ? (
-          <div className="p-6 text-sm text-red-700" role="alert">
+          <div className="p-6 text-sm text-rose-700" role="alert">
             {error instanceof Error
               ? error.message
               : 'No se pudieron cargar las solicitudes de inscripción.'}
@@ -227,156 +233,158 @@ export function SolicitudesInscripcionPage() {
             className="p-10 text-center text-sm text-slate-500"
             data-testid="sin-solicitudes-admin"
           >
-            <ClipboardCheck className="mx-auto mb-2.5 h-9 w-9 text-slate-300" aria-hidden="true" />
-            <p className="font-medium text-slate-700">
-              No se encontraron solicitudes de inscripción para los filtros seleccionados.
-            </p>
+            <ClipboardCheck className="mx-auto mb-2.5 h-8 w-8 text-slate-300" aria-hidden="true" />
+            <p>No se encontraron solicitudes de inscripción para los filtros seleccionados.</p>
           </div>
         ) : (
-          <table
-            className="w-full text-left text-sm text-slate-600"
-            data-testid="tabla-solicitudes-admin"
-          >
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-700">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  Socio
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Disciplina y categoría
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Documentación obligatoria
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Fecha
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Estado
-                </th>
-                <th scope="col" className="px-4 py-3 text-right">
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {solicitudes.map((s) => {
-                const doc = s.documentacion;
-                const esPendiente =
-                  s.estado === 'PENDIENTE' || s.estado === 'PENDIENTE_DOCUMENTACION';
+          <div className="overflow-x-auto">
+            <table
+              className="w-full text-left text-sm text-slate-600"
+              data-testid="tabla-solicitudes-admin"
+            >
+              <thead className="border-b border-slate-200/80 bg-slate-50/75 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th scope="col" className="px-5 py-3.5">
+                    Socio
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Disciplina y categoría
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Documentación obligatoria
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Fecha
+                  </th>
+                  <th scope="col" className="px-5 py-3.5">
+                    Estado
+                  </th>
+                  <th scope="col" className="px-5 py-3.5 text-right">
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {solicitudes.map((s) => {
+                  const doc = s.documentacion;
+                  const esPendiente =
+                    s.estado === 'PENDIENTE' || s.estado === 'PENDIENTE_DOCUMENTACION';
 
-                return (
-                  <tr
-                    key={s.id}
-                    className="align-top transition-colors hover:bg-slate-50/70"
-                    data-testid={`solicitud-inscripcion-${s.id}`}
-                  >
-                    <td className="px-4 py-3.5">
-                      <div className="font-semibold text-slate-900">
-                        {s.persona.apellido}, {s.persona.nombre}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        DNI {formatearDni(s.persona.dni)}
-                        {s.persona.email ? ` · ${s.persona.email}` : ''}
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3.5">
-                      <div className="font-medium text-slate-900">{s.disciplina.nombre}</div>
-                      <div className="text-xs text-slate-500">
-                        Categoría: {s.categoriaDisciplina?.nombre ?? 'General'}
-                      </div>
-                    </td>
-
-                    <td className="px-4 py-3.5" data-testid={`doc-solicitud-${s.id}`}>
-                      {!doc?.requiereDocumentacion ? (
-                        <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                          <CheckCircle2 size={14} className="shrink-0" />
-                          <span>Sin documentación exigida (quedará Habilitada)</span>
+                  return (
+                    <tr
+                      key={s.id}
+                      className="border-b border-slate-100 align-top transition-colors last:border-b-0 hover:bg-slate-50/70"
+                      data-testid={`solicitud-inscripcion-${s.id}`}
+                    >
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-slate-900">
+                          {s.persona.apellido}, {s.persona.nombre}
                         </div>
-                      ) : doc.completa ? (
-                        <div className="space-y-1">
-                          <Badge variant="success">Documentación completa</Badge>
-                          <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
-                            {doc.documentos.map((d) => (
-                              <li key={d.tipoDocumento} className="flex items-center gap-1">
-                                <Check size={12} className="shrink-0 text-emerald-600" />
-                                <span>{d.etiqueta} (Vigente)</span>
-                              </li>
-                            ))}
-                          </ul>
+                        <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                          DNI {formatearDni(s.persona.dni)}
+                          {s.persona.email ? ` · ${s.persona.email}` : ''}
                         </div>
-                      ) : (
-                        <div className="space-y-1">
-                          <Badge variant="warning">Documentos faltantes</Badge>
-                          <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
-                            {doc.documentos.map((d) => {
-                              const ok = d.estado === 'VIGENTE' || d.estado === 'POR_VENCER';
-                              return (
+                      </td>
+
+                      <td className="px-5 py-3.5">
+                        <div className="font-medium text-slate-900">{s.disciplina.nombre}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          Categoría: {s.categoriaDisciplina?.nombre ?? 'General'}
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5" data-testid={`doc-solicitud-${s.id}`}>
+                        {!doc?.requiereDocumentacion ? (
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                            <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />
+                            <span>Sin documentación exigida (quedará Habilitada)</span>
+                          </div>
+                        ) : doc.completa ? (
+                          <div className="space-y-1">
+                            <Badge variant="success">Documentación completa</Badge>
+                            <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
+                              {doc.documentos.map((d) => (
                                 <li key={d.tipoDocumento} className="flex items-center gap-1">
-                                  {ok ? (
-                                    <Check size={12} className="shrink-0 text-emerald-600" />
-                                  ) : (
-                                    <FileWarning size={12} className="shrink-0 text-amber-600" />
-                                  )}
-                                  <span className={ok ? 'text-slate-600' : 'font-medium text-amber-800'}>
-                                    {d.etiqueta}: {ok ? 'Vigente' : 'Faltante'}
-                                  </span>
+                                  <Check size={12} className="shrink-0 text-emerald-600" aria-hidden="true" />
+                                  <span>{d.etiqueta} (Vigente)</span>
                                 </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      )}
-                    </td>
+                              ))}
+                            </ul>
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <Badge variant="warning">Documentos faltantes</Badge>
+                            <ul className="mt-1 space-y-0.5 text-xs text-slate-600">
+                              {doc.documentos.map((d) => {
+                                const ok = d.estado === 'VIGENTE' || d.estado === 'POR_VENCER';
+                                return (
+                                  <li key={d.tipoDocumento} className="flex items-center gap-1">
+                                    {ok ? (
+                                      <Check size={12} className="shrink-0 text-emerald-600" aria-hidden="true" />
+                                    ) : (
+                                      <FileWarning size={12} className="shrink-0 text-amber-600" aria-hidden="true" />
+                                    )}
+                                    <span className={ok ? 'text-slate-600' : 'font-medium text-amber-800'}>
+                                      {d.etiqueta}: {ok ? 'Vigente' : 'Faltante'}
+                                    </span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        )}
+                      </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-500">
-                      {formatearFechaHora(s.fechaSolicitud)}
-                    </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-slate-500 tabular-nums">
+                        {formatearFechaHora(s.fechaSolicitud)}
+                      </td>
 
-                    <td className="px-4 py-3.5">
-                      <EstadoSolicitudBadge estado={s.estado} />
-                      {s.motivoRechazo && (
-                        <div className="mt-1.5 flex items-start gap-1 text-xs text-rose-700">
-                          <AlertCircle size={13} className="mt-0.5 shrink-0" />
-                          <span>Motivo: {s.motivoRechazo}</span>
-                        </div>
-                      )}
-                    </td>
+                      <td className="px-5 py-3.5">
+                        <EstadoSolicitudBadge estado={s.estado} />
+                        {s.motivoRechazo && (
+                          <div className="mt-1.5 flex items-start gap-1 text-xs text-rose-700">
+                            <AlertCircle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                            <span>Motivo: {s.motivoRechazo}</span>
+                          </div>
+                        )}
+                      </td>
 
-                    <td className="px-4 py-3.5 text-right">
-                      {esPendiente ? (
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="success"
-                            disabled={aprobarMutation.isPending || rechazarMutation.isPending}
-                            onClick={() => setAAprobar(s)}
-                            aria-label={`Aprobar solicitud de ${s.persona.nombre} ${s.persona.apellido}`}
-                            data-testid={`btn-aprobar-${s.id}`}
-                          >
-                            <Check size={14} /> Aprobar
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            disabled={aprobarMutation.isPending || rechazarMutation.isPending}
-                            onClick={() => abrirModalRechazo(s)}
-                            aria-label={`Rechazar solicitud de ${s.persona.nombre} ${s.persona.apellido}`}
-                            data-testid={`btn-rechazar-${s.id}`}
-                          >
-                            <X size={14} /> Rechazar
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">Evaluada</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      <td className="px-5 py-3.5 text-right">
+                        {esPendiente ? (
+                          <div className="flex justify-end gap-1.5">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 active:bg-emerald-100"
+                              disabled={aprobarMutation.isPending || rechazarMutation.isPending}
+                              onClick={() => setAAprobar(s)}
+                              aria-label={`Aprobar solicitud de ${s.persona.nombre} ${s.persona.apellido}`}
+                              data-testid={`btn-aprobar-${s.id}`}
+                            >
+                              <Check size={14} aria-hidden="true" /> Aprobar
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1.5 text-slate-600 hover:bg-rose-50 hover:text-rose-700 active:bg-rose-100"
+                              disabled={aprobarMutation.isPending || rechazarMutation.isPending}
+                              onClick={() => abrirModalRechazo(s)}
+                              aria-label={`Rechazar solicitud de ${s.persona.nombre} ${s.persona.apellido}`}
+                              data-testid={`btn-rechazar-${s.id}`}
+                            >
+                              <X size={14} aria-hidden="true" /> Rechazar
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">Evaluada</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

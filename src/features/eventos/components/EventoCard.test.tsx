@@ -17,8 +17,9 @@ describe('EventoCard', () => {
     descuentoSocio: 0,
     requiereEntrada: true,
     estado: 'PUBLICADO',
-    fechaEvento: '2026-11-20T10:00:00Z',
-    fechaFin: '2026-11-20T12:00:00Z',
+    // Fechas relativas a hoy para que el evento no figure «Finalizado» al pasar el calendario.
+    fechaEvento: new Date(ahora + 7 * 86400000).toISOString(),
+    fechaFin: new Date(ahora + 7 * 86400000 + 7200000).toISOString(),
     inicioVenta: new Date(ahora - 86400000).toISOString(),
     finVenta: new Date(ahora + 86400000).toISOString(),
     lugarAcreditacion: 'Natatorio principal',

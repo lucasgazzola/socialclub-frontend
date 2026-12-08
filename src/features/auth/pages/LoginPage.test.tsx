@@ -78,7 +78,7 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Ingresá a Mi club o al panel de gestión')).toBeInTheDocument();
+    expect(screen.getByText('Ingresá a tu cuenta')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Registrate/i })).toHaveAttribute(
       'href',
       '/register',

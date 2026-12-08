@@ -143,7 +143,7 @@ export function PermisosPanel({
                   className={cn(
                     'group relative flex min-h-9 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-center text-xs font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/50',
                     permiso.concedido
-                      ? 'border-emerald-700 bg-emerald-700 text-white shadow-2xs hover:bg-emerald-800'
+                      ? 'border-[#007507] bg-[#007507] text-white shadow-2xs hover:border-[#006106] hover:bg-[#006106]'
                       : permiso.origen === 'DENEGADO'
                         ? 'border-rose-200 bg-rose-50/70 text-rose-700 hover:border-rose-300 hover:bg-rose-100/70'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50',
@@ -170,7 +170,7 @@ export function PermisosPanel({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-700" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-full bg-[#007507]" aria-hidden="true" />
               Habilitado
             </span>
             <span className="inline-flex items-center gap-1.5">

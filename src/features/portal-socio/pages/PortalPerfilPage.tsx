@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -91,7 +91,7 @@ export function PortalPerfilPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[960px] space-y-6">
       <PortalTitleBar
         title="Editar mis datos"
         summary="Actualizá tu nombre, email y teléfono de contacto."
@@ -114,7 +114,7 @@ export function PortalPerfilPage() {
               {mensajeExito && (
                 <div
                   role="status"
-                  className="flex items-center gap-3 rounded-[2px] border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200"
+                  className="flex items-center gap-3 rounded-[var(--radius-control)] border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200"
                 >
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                   <span>{mensajeExito}</span>
@@ -124,9 +124,9 @@ export function PortalPerfilPage() {
               {mensajeError && (
                 <div
                   role="alert"
-                  className="flex items-center gap-3 rounded-[2px] border border-rose-500/30 bg-rose-500/10 p-3.5 text-sm text-rose-200"
+                  className="flex items-center gap-3 rounded-[var(--radius-control)] border border-rose-500/30 bg-[var(--portal-danger-bg)] p-3.5 text-sm text-[var(--portal-danger-text)]"
                 >
-                  <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[var(--portal-danger-text)]" />
                   <span>{mensajeError}</span>
                 </div>
               )}
@@ -179,7 +179,6 @@ export function PortalPerfilPage() {
                   value={persona?.fechaNacimiento?.slice(0, 10) ?? ''}
                   readOnly
                   disabled
-                  className="text-black"
                   hint="La fecha de nacimiento no se puede modificar."
                 />
                 <PortalFieldSelect
@@ -216,29 +215,29 @@ export function PortalPerfilPage() {
                 </PortalTag>
               </div>
 
-              <dl className="space-y-3 border-t border-slate-300/[0.08] pt-3 text-sm">
+              <dl className="space-y-3 border-t border-[var(--portal-border-subtle)] pt-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <dt className="flex items-center gap-1.5 text-slate-400">
-                    <Lock size={13} className="text-blue-400" /> DNI
+                  <dt className="flex items-center gap-1.5 text-[var(--portal-text-muted)]">
+                    <Lock size={13} className="text-[var(--portal-text-muted)]" /> DNI
                   </dt>
                   <dd className="font-mono text-white tabular-nums">
                     {formatearDni(persona?.dni)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-slate-400">Categoría</dt>
+                  <dt className="text-[var(--portal-text-muted)]">Categoría</dt>
                   <dd className="font-medium text-white">
                     {membresiaActiva.categoria?.nombre || 'Socio'}
                   </dd>
                 </div>
               </dl>
 
-              <div className="border-t border-slate-300/[0.08] pt-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-rose-300">
-                  <UserX size={14} />
+              <div className="border-t border-[var(--portal-border-subtle)] pt-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[var(--portal-text-primary)]">
+                  <UserX size={14} className="text-[var(--portal-text-muted)]" />
                   <span>Darme de baja</span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">
+                <p className="mt-1 text-xs leading-relaxed text-[var(--portal-text-secondary)]">
                   Tu usuario y tus registros se conservarán, pero dejarás de acceder a los beneficios
                   de socio activo.
                 </p>
@@ -255,7 +254,7 @@ export function PortalPerfilPage() {
           )}
 
           {esExSocio && (
-            <PortalSurface className="space-y-3 border-blue-400/25 p-5">
+            <PortalSurface className="space-y-3 p-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-white">Ex-socio</h2>
                 <PortalTag tone="pending">Inactivo</PortalTag>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   CalendarDays,
@@ -10,6 +10,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  Menu,
   QrCode,
   ShieldCheck,
   User,
@@ -22,6 +23,7 @@ import {
   Building2,
   Timer,
   Bell,
+  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Breadcrumbs, ClubLogo } from '@/components/ui';
@@ -252,6 +254,23 @@ export function AppLayout() {
   const { data: pendientesRevision = [] } = usePendientesRevision(veNotificaciones);
   const totalNotificaciones = pendientesRevision.length + alertasDoc.length;
 
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   const [colapsado, setColapsado] = useState(() => {
     try {
       return localStorage.getItem('sc-sidebar-collapsed') === 'true';
@@ -340,21 +359,33 @@ export function AppLayout() {
       .find((i) => i.to === location.pathname)?.label ??
     'SocialClub';
 
+  const sidebarColapsado = colapsado && !mobileOpen;
+
   return (
     <div className="flex h-screen overflow-hidden bg-slate-50/70">
+      {/* Backdrop mobile para cerrar el drawer */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-[1px] md:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar estilo Apex Dashboard adaptado a SocialClub */}
       <aside
         className={cn(
-          'relative z-40 flex flex-col justify-between border-r border-sidebar-border bg-sidebar-bg text-slate-300 transition-all duration-300 ease-in-out',
-          colapsado ? 'w-[70px]' : 'w-[260px]',
+          'fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col justify-between border-r border-sidebar-border bg-sidebar-bg text-slate-300 transition-all duration-300 ease-in-out md:relative md:z-40 md:translate-x-0',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          colapsado ? 'md:w-[70px]' : 'md:w-[260px]',
         )}
       >
-        {/* Botón flotante para colapsar/expandir en el borde derecho del sidebar */}
+        {/* Botón flotante para colapsar/expandir en el borde derecho del sidebar (solo desktop) */}
         <button
           type="button"
           onClick={toggleColapso}
           title={colapsado ? 'Expandir menú' : 'Contraer menú'}
-          className="absolute -right-3 top-5 z-50 flex h-6 w-6 items-center justify-center rounded-full border border-sidebar-border bg-sidebar-bg text-slate-400 shadow-md hover:border-brand-500/50 hover:bg-sidebar-surface hover:text-white transition-all focus:outline-none"
+          className="hidden md:flex absolute -right-3 top-5 z-50 h-6 w-6 items-center justify-center rounded-full border border-sidebar-border bg-sidebar-bg text-slate-400 shadow-md hover:border-brand-500/50 hover:bg-sidebar-surface hover:text-white transition-all focus:outline-none"
         >
           {colapsado ? (
             <ChevronRight size={13} strokeWidth={2.5} />
@@ -367,19 +398,31 @@ export function AppLayout() {
         <div
           className={cn(
             'flex h-16 items-center border-b border-sidebar-border transition-all',
-            colapsado ? 'justify-center px-0' : 'px-4 gap-3',
+            sidebarColapsado ? 'justify-center px-0' : 'justify-between px-4',
           )}
         >
-          <ClubLogo size={colapsado ? 34 : 38} />
-          {!colapsado && (
-            <div className="flex flex-col min-w-0">
-              <span className="truncate text-sm font-bold tracking-tight text-white">
-                SocialClub
-              </span>
-              <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-brand-300/90">
-                Panel de gestión
-              </span>
-            </div>
+          <div className={cn('flex items-center min-w-0', sidebarColapsado ? 'justify-center' : 'gap-3')}>
+            <ClubLogo size={sidebarColapsado ? 34 : 38} />
+            {!sidebarColapsado && (
+              <div className="flex flex-col min-w-0">
+                <span className="truncate text-sm font-bold tracking-tight text-white">
+                  SocialClub
+                </span>
+                <span className="truncate text-[10px] font-semibold uppercase tracking-widest text-brand-300/90">
+                  Panel de gestión
+                </span>
+              </div>
+            )}
+          </div>
+          {!sidebarColapsado && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Cerrar menú"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-sidebar-border/60 hover:text-white md:hidden"
+            >
+              <X size={18} />
+            </button>
           )}
         </div>
 
@@ -387,7 +430,7 @@ export function AppLayout() {
         <nav
           className={cn(
             'scrollbar-fade flex-1 overflow-y-auto py-4 transition-all',
-            colapsado ? 'px-2 space-y-4' : 'px-3 space-y-5',
+            sidebarColapsado ? 'px-2 space-y-4' : 'px-3 space-y-5',
           )}
         >
           {seccionesVisibles.map((seccion, sIndex) => {
@@ -395,7 +438,7 @@ export function AppLayout() {
 
             return (
               <div key={seccion.title} className="space-y-1">
-                {colapsado ? (
+                {sidebarColapsado ? (
                   sIndex > 0 && <div className="my-2 mx-auto w-6 border-t border-sidebar-border" />
                 ) : (
                   <button
@@ -415,18 +458,19 @@ export function AppLayout() {
                   </button>
                 )}
 
-                {(!colapsado && !estaAbierta) ? null : (
+                {(!sidebarColapsado && !estaAbierta) ? null : (
                   <div className="space-y-0.5">
                     {seccion.items.map(({ to, label, icon: Icon }) => (
                       <NavLink
                         key={to}
                         to={to}
                         end={to === ROUTES.dashboard || to === ROUTES.cuotas}
-                        title={colapsado ? label : undefined}
+                        onClick={() => setMobileOpen(false)}
+                        title={sidebarColapsado ? label : undefined}
                         className={({ isActive }) =>
                           cn(
                             'group relative flex items-center border transition-colors duration-75 select-none',
-                            colapsado
+                            sidebarColapsado
                               ? cn(
                                 'mx-auto h-10 w-10 justify-center rounded-xl',
                                 isActive
@@ -443,8 +487,8 @@ export function AppLayout() {
                         }
                       >
                         <Icon size={18} strokeWidth={1.8} className="shrink-0" />
-                        {!colapsado && <span className="truncate flex-1">{label}</span>}
-                        {!colapsado && to === ROUTES.notificaciones && totalNotificaciones > 0 && (
+                        {!sidebarColapsado && <span className="truncate flex-1">{label}</span>}
+                        {!sidebarColapsado && to === ROUTES.notificaciones && totalNotificaciones > 0 && (
                           <span className="ml-auto rounded-full bg-brand-500/20 px-2 py-0.5 text-[11px] font-semibold leading-none text-brand-300 ring-1 ring-inset ring-brand-400/30">
                             {totalNotificaciones > 99 ? '99+' : totalNotificaciones}
                           </span>
@@ -460,7 +504,7 @@ export function AppLayout() {
 
         {/* Pie de Usuario */}
         <div className="border-t border-sidebar-border p-3">
-          {colapsado ? (
+          {sidebarColapsado ? (
             <div className="flex flex-col items-center gap-2">
               <div
                 title={usuario ? `${usuario.nombre} ${usuario.apellido} (${rolPrincipal})` : 'Invitado'}
@@ -515,14 +559,23 @@ export function AppLayout() {
       {/* Contenedor Principal: Top Header + Contenido de Ruta */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Header Bar estilo Apex */}
-        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200/90 bg-white/90 px-8 backdrop-blur-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
-          <div className="flex items-center gap-3">
-            <h1 className="text-lg font-semibold text-slate-900 tracking-tight">
+        <header className="relative z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200/90 bg-white/90 px-4 sm:px-6 md:px-8 backdrop-blur-xs shadow-[0_1px_2px_0_rgba(0,0,0,0.02)]">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Abrir menú de navegación"
+              aria-expanded={mobileOpen}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 md:hidden"
+            >
+              <Menu size={18} />
+            </button>
+            <h1 className="truncate text-base sm:text-lg font-semibold text-slate-900 tracking-tight">
               {tituloActual}
             </h1>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {veNotificaciones && (
               <NotificacionesBell pendientes={pendientesRevision} alertas={alertasDoc} />
             )}
@@ -530,23 +583,23 @@ export function AppLayout() {
             {cruzaZonas(usuario?.roles) && (
               <NavLink
                 to={ROUTES.miClub}
-                className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-2xs transition-colors hover:bg-brand-100"
+                className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-brand-200 bg-brand-50 px-2.5 sm:px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-2xs transition-colors hover:bg-brand-100"
               >
                 <UserRound size={14} aria-hidden />
-                Mi club
+                <span className="hidden sm:inline">Mi club</span>
               </NavLink>
             )}
 
-            {cruzaZonas(usuario?.roles) && <div className="h-4 w-px bg-slate-200" />}
+            {cruzaZonas(usuario?.roles) && <div className="hidden sm:block h-4 w-px bg-slate-200" />}
 
-            <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs">
+            <span className="rounded-md border border-slate-200 bg-white px-2 sm:px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs">
               {usuario ? rolPrincipal : 'Invitado'}
             </span>
           </div>
         </header>
 
         {/* Contenido principal */}
-        <main className="min-w-0 flex-1 overflow-y-auto px-8 py-6">
+        <main className="min-w-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 md:px-8 md:py-6">
           <Breadcrumbs className="mb-1.5" />
           <Outlet />
         </main>
