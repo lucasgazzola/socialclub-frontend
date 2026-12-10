@@ -170,7 +170,7 @@ export function PortalInicioPage() {
         {/* Pieza central: Carnet Digital */}
         <PortalSurface
           variant="pass"
-          className="relative flex flex-col justify-between [background:var(--portal-surface-pass)] p-6 shadow-[0_24px_48px_-28px_rgba(0,0,0,0.9)] sm:p-8 lg:col-span-7"
+          className="portal-pass-card relative flex flex-col justify-between [background:var(--portal-surface-pass)] p-6 shadow-[0_24px_48px_-28px_rgba(10,26,79,0.55)] sm:p-8 lg:col-span-7"
         >
           <div>
             {/* Línea superior discreta: escudo + carnet + badge sobrio de membresía */}
@@ -224,8 +224,8 @@ export function PortalInicioPage() {
                     <dt className="text-[11px] font-medium tracking-[0.04em] text-[var(--portal-text-secondary)]">
                       Identidad
                     </dt>
-                    <dd className="mt-1 flex items-center gap-1.5 text-sm font-medium text-slate-200">
-                      <ShieldCheck size={14} className="shrink-0 text-white/60" aria-hidden="true" />
+                    <dd className="mt-1 flex items-center gap-1.5 text-sm font-medium text-[var(--portal-text-primary)]">
+                      <ShieldCheck size={14} className="shrink-0 text-[var(--portal-text-secondary)]" aria-hidden="true" />
                       <span className="truncate">Verificada</span>
                     </dd>
                   </div>
@@ -241,11 +241,11 @@ export function PortalInicioPage() {
                 aria-label="Código QR de acceso del carnet (próximamente)"
                 className="flex shrink-0 items-center gap-3 rounded-[var(--radius-control)] bg-white/[0.04] p-3 sm:w-[124px] sm:flex-col sm:text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-control)] bg-white/[0.06] text-white/55 sm:h-[76px] sm:w-[76px]">
+                <div className="flex h-16 w-16 items-center justify-center rounded-[var(--radius-control)] bg-white/[0.08] text-[var(--portal-text-secondary)] sm:h-[76px] sm:w-[76px]">
                   <QrCode size={34} strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-slate-200">QR de acceso</p>
+                  <p className="text-[11px] font-medium text-[var(--portal-text-primary)]">QR de acceso</p>
                   <p className="text-[11px] text-[var(--portal-text-muted)]">Próximamente</p>
                 </div>
               </div>
@@ -294,18 +294,18 @@ export function PortalInicioPage() {
 
             {proximoEvento ? (
               <div className="mt-5">
-                <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
                   {proximoEvento.nombre}
                 </h3>
 
                 <div className="mt-3 space-y-2 text-[13px] text-[var(--portal-text-secondary)]">
                   <p className="flex items-center gap-2 tabular-nums">
-                    <CalendarDays size={14} className="shrink-0 text-white/55" aria-hidden="true" />
+                    <CalendarDays size={14} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden="true" />
                     <span>{formatFechaEvento(proximoEvento.fechaEvento)}</span>
                   </p>
                   {proximoEvento.lugarAcreditacion && (
                     <p className="flex items-center gap-2">
-                      <MapPin size={14} className="shrink-0 text-white/55" aria-hidden="true" />
+                      <MapPin size={14} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden="true" />
                       <span className="truncate">{proximoEvento.lugarAcreditacion}</span>
                     </p>
                   )}
@@ -318,17 +318,17 @@ export function PortalInicioPage() {
                       <span className="text-xs text-[var(--portal-text-muted)] line-through tabular-nums">
                         {formatPrecio(proximoEvento.precio)}
                       </span>
-                      <span className="text-xl font-semibold text-white tabular-nums">
+                      <span className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                         {descuentoSocio === 100
                           ? 'Gratis'
                           : formatPrecio(precioSocioCalculado)}
                       </span>
-                      <span className="rounded-[var(--radius-tag)] bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-slate-200">
+                      <span className="rounded-[var(--radius-tag)] bg-[var(--portal-neutral-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--portal-text-secondary)]">
                         {descuentoSocio}% OFF socios
                       </span>
                     </div>
                   ) : (
-                    <span className="text-xl font-semibold text-white tabular-nums">
+                    <span className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                       {formatPrecio(proximoEvento.precio)}
                     </span>
                   )}
@@ -336,7 +336,7 @@ export function PortalInicioPage() {
               </div>
             ) : (
               <div className="mt-5">
-                <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
                   Torneos, peñas y actividades
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--portal-text-secondary)]">
@@ -351,7 +351,7 @@ export function PortalInicioPage() {
             <button
               type="button"
               onClick={() => navigate(ROUTES.eventos)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] text-[13px] font-medium text-[var(--portal-text-secondary)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] text-[13px] font-medium text-[var(--portal-text-secondary)] transition-colors hover:text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
             >
               <span>Ver calendario completo</span>
               <ArrowRight size={14} aria-hidden="true" />
@@ -374,20 +374,20 @@ export function PortalInicioPage() {
           <button
             type="button"
             onClick={() => navigate(rutaProximaCuota)}
-            className="group flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--portal-surface-1)] p-5 text-left transition-colors duration-150 hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] p-5 text-left shadow-[var(--portal-card-shadow)] transition-colors duration-150 hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--portal-text-secondary)]">
                 Próxima cuota
               </span>
-              <CreditCard size={15} className="text-white/50 group-hover:text-white/80" aria-hidden="true" />
+              <CreditCard size={15} className="text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]" aria-hidden="true" />
             </div>
 
             <div className="mt-3">
               {esOFueSocio || participa ? (
                 proximaCuota ? (
                   <>
-                    <p className="text-xl font-semibold text-white tabular-nums">
+                    <p className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                       {moneda.format(proximaCuota.monto)}
                     </p>
                     <p className="mt-1 truncate text-xs text-[var(--portal-text-secondary)]">
@@ -399,7 +399,7 @@ export function PortalInicioPage() {
                   </>
                 ) : (
                   <>
-                    <p className="text-lg font-semibold text-white">Al día</p>
+                    <p className="text-lg font-semibold text-[var(--portal-text-primary)]">Al día</p>
                     <p className="mt-1 text-xs text-[var(--portal-text-secondary)]">
                       Sin cuotas pendientes
                     </p>
@@ -407,7 +407,7 @@ export function PortalInicioPage() {
                 )
               ) : (
                 <>
-                  <p className="text-lg font-semibold text-white">Sin membresía</p>
+                  <p className="text-lg font-semibold text-[var(--portal-text-primary)]">Sin membresía</p>
                   <p className="mt-1 text-xs text-[var(--portal-text-secondary)]">
                     Asociate para gestionar cuotas
                   </p>
@@ -420,19 +420,19 @@ export function PortalInicioPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.eventos)}
-            className="group flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--portal-surface-1)] p-5 text-left transition-colors duration-150 hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] p-5 text-left shadow-[var(--portal-card-shadow)] transition-colors duration-150 hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--portal-text-secondary)]">
                 Próximo evento
               </span>
-              <CalendarDays size={15} className="text-white/50 group-hover:text-white/80" aria-hidden="true" />
+              <CalendarDays size={15} className="text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]" aria-hidden="true" />
             </div>
 
             <div className="mt-3">
               {proximoEvento ? (
                 <>
-                  <p className="truncate text-base font-semibold text-white">
+                  <p className="truncate text-base font-semibold text-[var(--portal-text-primary)]">
                     {proximoEvento.nombre}
                   </p>
                   <p className="mt-1 truncate text-xs text-[var(--portal-text-secondary)] tabular-nums">
@@ -441,7 +441,7 @@ export function PortalInicioPage() {
                 </>
               ) : (
                 <>
-                  <p className="text-base font-semibold text-white">Sin eventos</p>
+                  <p className="text-base font-semibold text-[var(--portal-text-primary)]">Sin eventos</p>
                   <p className="mt-1 text-xs text-[var(--portal-text-secondary)]">
                     Ver cartelera del club
                   </p>
@@ -454,19 +454,19 @@ export function PortalInicioPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.misReservas)}
-            className="group flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--portal-surface-1)] p-5 text-left transition-colors duration-150 hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] p-5 text-left shadow-[var(--portal-card-shadow)] transition-colors duration-150 hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--portal-text-secondary)]">
                 Reservas activas
               </span>
-              <CalendarClock size={15} className="text-white/50 group-hover:text-white/80" aria-hidden="true" />
+              <CalendarClock size={15} className="text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]" aria-hidden="true" />
             </div>
 
             <div className="mt-3">
               {proximaReserva ? (
                 <>
-                  <p className="text-xl font-semibold text-white tabular-nums">
+                  <p className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                     {reservasActivas.length}{' '}
                     <span className="text-sm font-medium text-[var(--portal-text-secondary)]">
                       {reservasActivas.length === 1 ? 'activa' : 'activas'}
@@ -479,7 +479,7 @@ export function PortalInicioPage() {
                 </>
               ) : (
                 <>
-                  <p className="text-base font-semibold text-white">Sin reservas</p>
+                  <p className="text-base font-semibold text-[var(--portal-text-primary)]">Sin reservas</p>
                   <p className="mt-1 text-xs text-[var(--portal-text-secondary)]">
                     Solicitá un espacio del club
                   </p>
@@ -492,19 +492,19 @@ export function PortalInicioPage() {
           <button
             type="button"
             onClick={() => navigate(ROUTES.misEntradas)}
-            className="group flex flex-col justify-between rounded-[var(--radius-card)] bg-[var(--portal-surface-1)] p-5 text-left transition-colors duration-150 hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] p-5 text-left shadow-[var(--portal-card-shadow)] transition-colors duration-150 hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-[var(--portal-text-secondary)]">
                 Entradas disponibles
               </span>
-              <Ticket size={15} className="text-white/50 group-hover:text-white/80" aria-hidden="true" />
+              <Ticket size={15} className="text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]" aria-hidden="true" />
             </div>
 
             <div className="mt-3">
               {totalEntradas > 0 ? (
                 <>
-                  <p className="text-xl font-semibold text-white tabular-nums">
+                  <p className="text-xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
                     {totalEntradas}{' '}
                     <span className="text-sm font-medium text-[var(--portal-text-secondary)]">
                       {totalEntradas === 1 ? 'vigente' : 'vigentes'}
@@ -516,7 +516,7 @@ export function PortalInicioPage() {
                 </>
               ) : (
                 <>
-                  <p className="text-base font-semibold text-white">Sin entradas</p>
+                  <p className="text-base font-semibold text-[var(--portal-text-primary)]">Sin entradas</p>
                   <p className="mt-1 text-xs text-[var(--portal-text-secondary)]">
                     Tus pases QR aparecerán acá
                   </p>

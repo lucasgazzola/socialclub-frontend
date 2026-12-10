@@ -108,7 +108,7 @@ export function PortalReservasPage() {
                   <AlarmClock size={17} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white tabular-nums">
+                  <p className="text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                     Pagá la seña de {formatearPesos(r.montoSena)} antes del {r.limitePagoSenaTexto}
                   </p>
                   <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)]">
@@ -158,7 +158,7 @@ export function PortalReservasPage() {
                       />
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                          <h2 className="text-base font-semibold tracking-[-0.015em] text-white">
+                          <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--portal-text-primary)]">
                             {r.espacio.nombre}
                           </h2>
                           <span className="font-mono text-xs text-[var(--portal-text-muted)] tabular-nums">
@@ -184,7 +184,7 @@ export function PortalReservasPage() {
                         <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--portal-text-muted)]">
                           Monto total
                         </p>
-                        <p className="text-base font-semibold text-white tabular-nums">
+                        <p className="text-base font-semibold text-[var(--portal-text-primary)] tabular-nums">
                           {formatearPesos(r.montoTotal)}
                         </p>
                       </div>

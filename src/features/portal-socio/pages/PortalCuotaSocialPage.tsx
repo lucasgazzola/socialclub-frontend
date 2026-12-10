@@ -138,7 +138,7 @@ export function PortalCuotaSocialPage() {
         subtituloSaldo={
           <>
             Plan de membresía:{' '}
-            <span className="font-medium text-white">{resumen?.categoria ?? '—'}</span>
+            <span className="font-medium text-[var(--portal-text-primary)]">{resumen?.categoria ?? '—'}</span>
           </>
         }
         porPagar={cuotasPendientes.length}
@@ -175,14 +175,14 @@ export function PortalCuotaSocialPage() {
                 onClick={() =>
                   setSelectedPeriodos(allSelected ? [] : cuotasPendientes.map((c) => c.periodo))
                 }
-                className="inline-flex items-center gap-2.5 text-xs font-medium text-slate-200 hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--portal-text-secondary)] hover:text-[var(--portal-text-primary)] cursor-pointer"
               >
                 <span
                   className={cn(
                     'flex h-4 w-4 items-center justify-center rounded-[2px] border transition-colors',
                     allSelected
                       ? 'border-[var(--portal-accent)] bg-[var(--portal-accent)] text-white'
-                      : 'border-slate-500/60 bg-transparent',
+                      : 'border-[var(--portal-border-hover)] bg-transparent',
                   )}
                 >
                   {allSelected && <Check size={11} strokeWidth={3} />}
@@ -193,7 +193,7 @@ export function PortalCuotaSocialPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs text-[var(--portal-text-secondary)]">
                   Seleccionadas:{' '}
-                  <strong className="font-semibold text-white tabular-nums">
+                  <strong className="font-semibold text-[var(--portal-text-primary)] tabular-nums">
                     ${totalSeleccionado.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                   </strong>
                 </span>
@@ -222,7 +222,7 @@ export function PortalCuotaSocialPage() {
                       'flex w-full flex-wrap items-center justify-between gap-4 border-l-2 px-4 py-3.5 text-left transition-colors cursor-pointer',
                       selected
                         ? 'border-l-[var(--portal-accent)] bg-[var(--portal-accent-soft)]'
-                        : 'border-l-transparent hover:bg-white/[0.03]',
+                        : 'border-l-transparent hover:bg-[var(--portal-hover-bg)]',
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -231,13 +231,13 @@ export function PortalCuotaSocialPage() {
                           'flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border transition-colors',
                           selected
                             ? 'border-[var(--portal-accent)] bg-[var(--portal-accent)] text-white'
-                            : 'border-slate-500/60 bg-transparent',
+                            : 'border-[var(--portal-border-hover)] bg-transparent',
                         )}
                       >
                         {selected && <Check size={11} strokeWidth={3} />}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white tabular-nums">
+                        <p className="text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                           Período {cuota.periodo}
                         </p>
                         <p className="mt-0.5 text-xs text-[var(--portal-text-secondary)]">
@@ -248,7 +248,7 @@ export function PortalCuotaSocialPage() {
 
                     <div className="flex shrink-0 items-center gap-3">
                       <PortalTag tone="pending">Pendiente</PortalTag>
-                      <span className="min-w-[92px] text-right text-sm font-semibold text-white tabular-nums">
+                      <span className="min-w-[92px] text-right text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                         ${cuota.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -273,10 +273,10 @@ export function PortalCuotaSocialPage() {
           {historial.map((pago) => (
             <div
               key={pago.id}
-              className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 hover:bg-white/[0.02]"
+              className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 hover:bg-[var(--portal-hover-bg)]"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-xs font-semibold text-white tabular-nums">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-xs font-semibold text-[var(--portal-text-primary)] tabular-nums">
                   {pago.periodo.slice(5)}
                 </div>
                 <div>
@@ -291,7 +291,7 @@ export function PortalCuotaSocialPage() {
 
               <div className="flex items-center gap-3">
                 <PortalTag tone="neutral">{etiquetaMetodoPago(pago.metodoPago)}</PortalTag>
-                <span className="min-w-[88px] text-right text-sm font-semibold text-white tabular-nums">
+                <span className="min-w-[88px] text-right text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                   ${pago.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </span>
               </div>

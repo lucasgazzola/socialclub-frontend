@@ -1,5 +1,5 @@
 import { Link, useInRouterContext } from 'react-router-dom';
-import { ArrowDown, ArrowUp, ArrowUpDown, Eye, MailWarning, Pencil, UserCheck, UserMinus } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, MailWarning, Pencil, UserCheck, UserMinus } from 'lucide-react';
 import { Badge, Button } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
 import { formatearDni } from '@/lib/utils/dni';
@@ -281,14 +281,6 @@ export function UsuariosGrid({
                           <MailWarning size={14} className="shrink-0" />
                           Reenviar enlace
                         </Button>
-                      )}
-                      {enRouter && (
-                        <Link to={ROUTES.detalleUsuario(usuario.id)} tabIndex={-1}>
-                          <Button variant="ghost" size="sm">
-                            <Eye size={14} className="shrink-0" />
-                            Ver
-                          </Button>
-                        </Link>
                       )}
                       <Button variant="ghost" size="sm" onClick={() => onEditar(usuario)}>
                         <Pencil size={14} className="shrink-0" />

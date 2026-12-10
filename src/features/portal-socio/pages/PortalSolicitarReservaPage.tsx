@@ -190,7 +190,7 @@ export function PortalSolicitarReservaPage() {
             </div>
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-white">Solicitud registrada</h2>
+                <h2 className="text-base font-semibold text-[var(--portal-text-primary)]">Solicitud registrada</h2>
                 <PortalTag tone="pending" dot>
                   Pendiente de aprobación
                 </PortalTag>
@@ -206,24 +206,24 @@ export function PortalSolicitarReservaPage() {
             <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--portal-text-muted)]">
               Código de seguimiento
             </p>
-            <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-white tabular-nums">
+            <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-[var(--portal-text-primary)] tabular-nums">
               {reservaCreada.codigo}
             </p>
 
             <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--portal-border-subtle)] pt-4 text-sm sm:grid-cols-2">
               <div>
                 <dt className="text-xs text-[var(--portal-text-muted)]">Espacio</dt>
-                <dd className="mt-0.5 font-medium text-white">{reservaCreada.espacio.nombre}</dd>
+                <dd className="mt-0.5 font-medium text-[var(--portal-text-primary)]">{reservaCreada.espacio.nombre}</dd>
               </div>
               <div>
                 <dt className="text-xs text-[var(--portal-text-muted)]">Turno</dt>
-                <dd className="mt-0.5 font-medium text-white tabular-nums">
+                <dd className="mt-0.5 font-medium text-[var(--portal-text-primary)] tabular-nums">
                   {reservaCreada.turno}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-[var(--portal-text-muted)]">Presupuesto total</dt>
-                <dd className="mt-0.5 font-medium text-white tabular-nums">
+                <dd className="mt-0.5 font-medium text-[var(--portal-text-primary)] tabular-nums">
                   {formatearPesos(reservaCreada.montoTotal)}
                 </dd>
               </div>
@@ -231,7 +231,7 @@ export function PortalSolicitarReservaPage() {
                 <dt className="text-xs text-[var(--portal-text-muted)]">
                   Seña requerida tras aprobación
                 </dt>
-                <dd className="mt-0.5 font-medium text-white tabular-nums">
+                <dd className="mt-0.5 font-medium text-[var(--portal-text-primary)] tabular-nums">
                   {formatearPesos(reservaCreada.montoSena)}
                 </dd>
               </div>
@@ -382,7 +382,7 @@ export function PortalSolicitarReservaPage() {
           {/* Panel derecho: Resumen y presupuesto */}
           <aside className="lg:col-span-5 xl:col-span-4">
             <PortalSurface className="p-5 lg:sticky lg:top-24">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--portal-text-primary)]">
                 <CalendarCheck
                   size={16}
                   className="shrink-0 text-[var(--portal-text-muted)]"
@@ -440,11 +440,11 @@ export function PortalSolicitarReservaPage() {
                   <dl className="space-y-2.5 border-t border-[var(--portal-border-subtle)] pt-3.5 text-xs">
                     <div className="flex items-center justify-between text-[var(--portal-text-secondary)]">
                       <dt>Fecha</dt>
-                      <dd className="font-medium text-white tabular-nums">{isoADisplay(fecha)}</dd>
+                      <dd className="font-medium text-[var(--portal-text-primary)] tabular-nums">{isoADisplay(fecha)}</dd>
                     </div>
                     <div className="flex items-center justify-between text-[var(--portal-text-secondary)]">
                       <dt>Modalidad</dt>
-                      <dd className="font-medium text-white tabular-nums">
+                      <dd className="font-medium text-[var(--portal-text-primary)] tabular-nums">
                         {presupuesto.modalidad === 'POR_HORA'
                           ? `${presupuesto.cantidad} ${presupuesto.cantidad === 1 ? 'hora' : 'horas'} (${horaInicio}–${horaFin})`
                           : 'Día completo'}
@@ -462,7 +462,7 @@ export function PortalSolicitarReservaPage() {
                         </dd>
                       </div>
                     )}
-                    <div className="flex items-center justify-between border-t border-[var(--portal-border-subtle)] pt-2.5 text-sm font-semibold text-white">
+                    <div className="flex items-center justify-between border-t border-[var(--portal-border-subtle)] pt-2.5 text-sm font-semibold text-[var(--portal-text-primary)]">
                       <dt>Total estimado</dt>
                       <dd className="text-base tabular-nums">
                         {formatearPesos(presupuesto.montoTotal)}
@@ -483,8 +483,8 @@ export function PortalSolicitarReservaPage() {
                     </div>
                   )}
 
-                  <div className="rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-white/[0.02] p-3 text-xs">
-                    <p className="font-semibold text-white tabular-nums">
+                  <div className="rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] p-3 text-xs">
+                    <p className="font-semibold text-[var(--portal-text-primary)] tabular-nums">
                       Seña obligatoria: {formatearPesos(presupuesto.montoSena)}
                     </p>
                     <p className="mt-1 leading-relaxed text-[var(--portal-text-muted)]">
@@ -650,12 +650,12 @@ function PortalCalendarioDisponibilidad({
             type="button"
             onClick={() => onCambiarMes(new Date(anio, mes - 1, 1))}
             aria-label="Mes anterior"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <ChevronLeft size={15} aria-hidden="true" />
           </button>
 
-          <div className="text-sm font-semibold tracking-tight text-white tabular-nums">
+          <div className="text-sm font-semibold tracking-tight text-[var(--portal-text-primary)] tabular-nums">
             {MESES[mes]} {anio}
             {cargando && (
               <span className="ml-2 text-xs font-normal text-[var(--portal-text-muted)]">
@@ -668,7 +668,7 @@ function PortalCalendarioDisponibilidad({
             type="button"
             onClick={() => onCambiarMes(new Date(anio, mes + 1, 1))}
             aria-label="Mes siguiente"
-            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
           >
             <ChevronRight size={15} aria-hidden="true" />
           </button>
@@ -709,7 +709,7 @@ function PortalCalendarioDisponibilidad({
                     : deshabilitado
                       ? 'cursor-not-allowed border border-transparent bg-white/[0.01] text-[var(--portal-text-muted)]/35 line-through'
                       : cn(
-                          'cursor-pointer border border-[var(--portal-border-subtle)] bg-[var(--portal-input-bg)] font-medium text-[var(--portal-text-primary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] hover:text-white',
+                          'cursor-pointer border border-[var(--portal-border-subtle)] bg-[var(--portal-input-bg)] font-medium text-[var(--portal-text-primary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)]',
                           esHoy && 'border-[var(--portal-border-hover)]',
                         ),
                 )}
@@ -752,7 +752,7 @@ function PortalCalendarioDisponibilidad({
       {modalidad === 'POR_HORA' && fechaSeleccionada && (
         <div className="space-y-3.5 border-t border-[var(--portal-border-subtle)] pt-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-xs font-semibold text-white tabular-nums">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-[var(--portal-text-primary)] tabular-nums">
               <Clock size={14} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
               Horarios para el {isoADisplay(fechaSeleccionada)}
             </h3>
@@ -802,7 +802,7 @@ function PortalCalendarioDisponibilidad({
                       ? 'cursor-not-allowed border-transparent bg-white/[0.015] text-[var(--portal-text-muted)]/35 line-through'
                       : enRango
                         ? 'cursor-pointer border-white/15 bg-[var(--portal-accent)] font-semibold text-white'
-                        : 'cursor-pointer border-[var(--portal-border-subtle)] bg-[var(--portal-input-bg)] text-[var(--portal-text-secondary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] hover:text-white',
+                        : 'cursor-pointer border-[var(--portal-border-subtle)] bg-[var(--portal-input-bg)] text-[var(--portal-text-secondary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] hover:text-[var(--portal-text-primary)]',
                   )}
                 >
                   {b.ocupado && <Lock size={11} className="shrink-0" aria-hidden="true" />}

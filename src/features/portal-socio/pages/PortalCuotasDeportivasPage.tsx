@@ -403,7 +403,7 @@ export function PortalCuotasDeportivasPage() {
                         ),
                   )
                 }
-                className="inline-flex items-center gap-2.5 rounded-[2px] text-xs font-medium text-[var(--portal-text-primary)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/75 cursor-pointer"
+                className="inline-flex items-center gap-2.5 rounded-[2px] text-xs font-medium text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
               >
                 <span
                   className={cn(
@@ -632,11 +632,11 @@ export function PortalCuotasDeportivasPage() {
               className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 hover:bg-white/[0.02]"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-xs font-semibold text-white tabular-nums">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-xs font-semibold text-[var(--portal-text-primary)] tabular-nums">
                   {pago.periodo.slice(5)}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-white tabular-nums">
+                  <p className="text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                     {pago.disciplinaNombre} · {formatearPeriodo(pago.periodo)}
                   </p>
                   <p className="text-xs text-[var(--portal-text-secondary)] tabular-nums">
@@ -647,7 +647,7 @@ export function PortalCuotasDeportivasPage() {
 
               <div className="flex items-center gap-3">
                 <PortalTag tone="neutral">{etiquetaMetodoPago(pago.metodoPago)}</PortalTag>
-                <span className="min-w-[88px] text-right text-sm font-semibold text-white tabular-nums">
+                <span className="min-w-[88px] text-right text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
                   ${pago.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </span>
               </div>

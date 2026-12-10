@@ -243,11 +243,11 @@ html:has(.portal-socio) body {
   --portal-text-secondary: rgba(244, 245, 247, 0.74);
   --portal-text-muted: rgba(244, 245, 247, 0.58);
 
-  /* Solo los detalles/acentos usan el color del club (azul SocialClub) */
-  --portal-accent: var(--brand-primary);
-  --portal-accent-hover: #1d6fe0;
-  --portal-accent-soft: rgba(0, 95, 194, 0.16);
-  --portal-accent-text: #60a5fa;
+  /* Acentos alineados al azul marino institucional de la landing (--brand-navy #0A1A4F, hue ~224°) */
+  --portal-accent: #1c3d99;
+  --portal-accent-hover: #254bb5;
+  --portal-accent-soft: rgba(28, 61, 153, 0.24);
+  --portal-accent-text: #85a8ff;
 
   /* Estados semánticos (tags sobrios sin puntito LED, verificados WCAG AA) */
   --portal-success-bg: rgba(16, 185, 129, 0.1);
@@ -260,14 +260,17 @@ html:has(.portal-socio) body {
   --portal-info-text: rgba(255, 255, 255, 0.88);
   --portal-neutral-bg: rgba(255, 255, 255, 0.05);
   --portal-neutral-text: rgba(255, 255, 255, 0.72);
-  --portal-membership-bg: rgba(0, 95, 194, 0.22);
-  --portal-membership-text: #bfdbfe;
+  --portal-membership-bg: rgba(28, 61, 153, 0.3);
+  --portal-membership-text: #c7d7fe;
 
-  /* Tokens unificados del sidebar de navegación (detalle activo en azul) */
-  --nav-active-text: #60a5fa; /* Contraste ~8.2:1 WCAG AAA sobre #0E0E11 */
-  --nav-active-bar: #3b82f6;
+  /* Tokens unificados del sidebar de navegación (detalle activo en azul marino de la landing) */
+  --nav-active-text: #85a8ff; /* Contraste ~8.5:1 WCAG AAA sobre #0E0E11 */
+  --nav-active-bar: #3b63d6;
   --nav-hover-bg: rgba(255, 255, 255, 0.05);
   --nav-hover-text: #ffffff;
+  --portal-hover-bg: rgba(255, 255, 255, 0.05);
+  --portal-ring-focus: rgba(255, 255, 255, 0.45);
+  --portal-card-shadow: none;
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -277,12 +280,92 @@ html:has(.portal-socio) body {
   scrollbar-width: thin;
 }
 
+/* Modo claro institucional: blanco puro 100% neutro (#FFFFFF / #FAFAFA / #F5F5F5, saturación 0%) + azul marino exacto (#0A1A4F) */
+:root[data-portal-tema='claro'] .portal-socio,
+:root[data-portal-tema='claro'] .portal-auth {
+  --portal-surface-0: #ffffff;
+  --portal-surface-1: #ffffff;
+  --portal-surface-2: #f5f5f5;
+  --portal-input-bg: #ffffff;
+  --portal-input-disabled-bg: #f5f5f5;
+  /* Carnet Digital: tarjeta azul marino institucional igual a la landing */
+  --portal-surface-pass: linear-gradient(135deg, #0a1a4f 0%, #081542 58%, #060f33 100%);
+
+  /* Bordes en negro neutro translúcido (sin tinte azul ni cálido) */
+  --portal-border-subtle: rgba(0, 0, 0, 0.08);
+  --portal-border-hover: rgba(0, 0, 0, 0.18);
+  --portal-border-input: rgba(0, 0, 0, 0.14);
+
+  /* Tipografía neutra (WCAG AA sobre #FFFFFF y #F5F5F5) */
+  --portal-text-primary: #171717;
+  --portal-text-secondary: #525252;
+  --portal-text-muted: #6b6b6b;
+
+  /* Azul marino exacto de la landing (--brand-navy #0A1A4F) */
+  --portal-accent: var(--brand-navy);
+  --portal-accent-hover: #132b78;
+  --portal-accent-soft: rgba(10, 26, 79, 0.06);
+  --portal-accent-text: var(--brand-navy);
+
+  /* Estados semánticos calibrados WCAG AA sobre blanco */
+  --portal-success-bg: rgba(16, 185, 129, 0.1);
+  --portal-success-text: #047857;
+  --portal-warning-bg: rgba(245, 158, 11, 0.12);
+  --portal-warning-text: #b45309;
+  --portal-danger-bg: rgba(225, 29, 72, 0.07);
+  --portal-danger-text: #be123c;
+  --portal-info-bg: #f5f5f5;
+  --portal-info-text: #404040;
+  --portal-neutral-bg: #f5f5f5;
+  --portal-neutral-text: #525252;
+  --portal-membership-bg: rgba(10, 26, 79, 0.07);
+  --portal-membership-text: #0a1a4f;
+
+  --nav-active-text: #0a1a4f;
+  --nav-active-bar: #0a1a4f;
+  --nav-hover-bg: #f5f5f5;
+  --nav-hover-text: #171717;
+  --portal-hover-bg: #f5f5f5;
+  --portal-ring-focus: rgba(10, 26, 79, 0.3);
+  --portal-card-shadow: none;
+
+  color-scheme: light;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+:root[data-portal-tema='claro'] .portal-socio ::selection {
+  background-color: rgba(10, 26, 79, 0.14);
+  color: #0a1a4f;
+}
+
+:root[data-portal-tema='claro'] .portal-socio *::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.16);
+}
+
+:root[data-portal-tema='claro'] .portal-socio *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Carnet Digital en modo claro: mantiene tarjeta azul marino institucional (#0A1A4F) con texto blanco */
+:root[data-portal-tema='claro'] .portal-pass-card {
+  --portal-text-primary: #ffffff;
+  --portal-text-secondary: rgba(255, 255, 255, 0.78);
+  --portal-text-muted: rgba(255, 255, 255, 0.58);
+  --portal-border-subtle: rgba(255, 255, 255, 0.14);
+  --portal-membership-bg: rgba(255, 255, 255, 0.14);
+  --portal-membership-text: #ffffff;
+  --portal-neutral-bg: rgba(255, 255, 255, 0.12);
+  --portal-neutral-text: rgba(255, 255, 255, 0.88);
+  --portal-accent: #1c3d99;
+  --portal-accent-hover: #254bb5;
+}
+
 .portal-socio {
   background-color: var(--portal-surface-0);
 }
 
 .portal-socio ::selection {
-  background-color: rgba(0, 95, 194, 0.45);
+  background-color: rgba(28, 61, 153, 0.5);
   color: var(--portal-text-primary);
 }
 
@@ -373,15 +456,15 @@ html:has(.portal-socio) body {
   }
 }
 
-/* Portal de socios: detalles azules de marca sobre fondo negro/gris neutro */
+/* Portal de socios: detalles en azul marino alineado a la landing sobre fondo negro/gris neutro */
 .portal-socio {
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #005fc2;
-  --color-brand-700: #004bb0;
-  --color-brand-800: #003fb0;
+  --color-brand-500: #3b63d6;
+  --color-brand-600: #1c3d99;
+  --color-brand-700: #152f78;
+  --color-brand-800: #0a1a4f;
 }
 
-/* Selector temporal de tono (?tono=base|a|b) — grises neutros con detalle azul */
+/* Selector temporal de tono (?tono=base|a|b) — grises neutros con detalle azul marino */
 .portal-socio[data-tono='a'] {
   --portal-surface-0: #0c0d10;
   --portal-surface-1: #13151a;
@@ -392,12 +475,12 @@ html:has(.portal-socio) body {
   --portal-border-subtle: rgba(255, 255, 255, 0.1);
   --portal-border-hover: rgba(255, 255, 255, 0.18);
   --portal-border-input: rgba(255, 255, 255, 0.16);
-  --portal-accent: #2563eb;
-  --portal-accent-hover: #3b82f6;
-  --portal-accent-soft: rgba(37, 99, 235, 0.18);
-  --portal-membership-bg: rgba(37, 99, 235, 0.26);
-  --nav-active-bar: #3b82f6;
-  --nav-active-text: #60a5fa;
+  --portal-accent: #1c3d99;
+  --portal-accent-hover: #254bb5;
+  --portal-accent-soft: rgba(28, 61, 153, 0.24);
+  --portal-membership-bg: rgba(28, 61, 153, 0.3);
+  --nav-active-bar: #3b63d6;
+  --nav-active-text: #85a8ff;
   --nav-hover-bg: rgba(255, 255, 255, 0.06);
 }
 
@@ -411,12 +494,12 @@ html:has(.portal-socio) body {
   --portal-border-subtle: rgba(255, 255, 255, 0.1);
   --portal-border-hover: rgba(255, 255, 255, 0.18);
   --portal-border-input: rgba(255, 255, 255, 0.16);
-  --portal-accent: #2563eb;
-  --portal-accent-hover: #3b82f6;
-  --portal-accent-soft: rgba(37, 99, 235, 0.18);
-  --portal-membership-bg: rgba(37, 99, 235, 0.26);
-  --nav-active-bar: #3b82f6;
-  --nav-active-text: #60a5fa;
+  --portal-accent: #1c3d99;
+  --portal-accent-hover: #254bb5;
+  --portal-accent-soft: rgba(28, 61, 153, 0.24);
+  --portal-membership-bg: rgba(28, 61, 153, 0.3);
+  --nav-active-bar: #3b63d6;
+  --nav-active-text: #85a8ff;
   --nav-hover-bg: rgba(255, 255, 255, 0.06);
 }
 
@@ -438,5 +521,71 @@ html:has(.portal-socio) body {
 @media (prefers-reduced-motion: reduce) {
   .portal-accordion-panel {
     animation: none;
+  }
+}
+
+/* Fondo decorativo de pantallas de acceso (Login / Registro) */
+.auth-ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 55% 50% at 8% 6%,
+    rgba(28, 61, 153, 0.08) 0%,
+    rgba(10, 26, 79, 0.04) 42%,
+    transparent 74%
+  );
+}
+
+.auth-watermark {
+  position: fixed;
+  right: -4%;
+  bottom: -10%;
+  z-index: -10;
+  width: clamp(380px, 40vw, 650px);
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.085;
+  -webkit-mask-image: radial-gradient(
+    ellipse 72% 72% at 56% 56%,
+    rgba(0, 0, 0, 1) 24%,
+    rgba(0, 0, 0, 0.55) 54%,
+    transparent 86%
+  );
+  mask-image: radial-gradient(
+    ellipse 72% 72% at 56% 56%,
+    rgba(0, 0, 0, 1) 24%,
+    rgba(0, 0, 0, 0.55) 54%,
+    transparent 86%
+  );
+}
+
+@media (max-width: 640px) {
+  .auth-watermark {
+    width: clamp(220px, 68vw, 300px);
+    right: -10%;
+    bottom: -8%;
+    opacity: 0.065;
+  }
+}
+
+:root[data-portal-tema='claro'] .auth-ambient-glow {
+  background: radial-gradient(
+    ellipse 55% 50% at 8% 6%,
+    rgba(10, 26, 79, 0.06) 0%,
+    rgba(10, 26, 79, 0.02) 42%,
+    transparent 74%
+  );
+}
+
+:root[data-portal-tema='claro'] .auth-watermark {
+  opacity: 0.075;
+}
+
+@media (max-width: 640px) {
+  :root[data-portal-tema='claro'] .auth-watermark {
+    opacity: 0.055;
   }
 }

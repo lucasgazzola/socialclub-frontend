@@ -53,7 +53,7 @@ export function PortalSpinner({ className }: { className?: string }) {
       role="status"
       aria-label="Cargando"
       className={cn(
-        'inline-block h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-white/75 motion-reduce:animate-none',
+        'inline-block h-6 w-6 animate-spin rounded-full border-2 border-[var(--portal-border-subtle)] border-t-[var(--portal-accent-text)] motion-reduce:animate-none',
         className,
       )}
     />
@@ -103,7 +103,7 @@ export function PortalSurface({
   return (
     <div
       className={cn(
-        'rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+        'rounded-[var(--radius-card)] border border-[var(--portal-border-subtle)] shadow-[var(--portal-card-shadow)] transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
         variant === 'muted' ? 'bg-[var(--portal-surface-2)]' : 'bg-[var(--portal-surface-1)]',
         className,
       )}
@@ -133,16 +133,16 @@ export function PortalButton({
         'inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-medium select-none cursor-pointer',
         'transition-[transform,background-color,border-color,color,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
         'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--portal-surface-0)]',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--portal-surface-0)]',
         size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         variant === 'primary' &&
-          'border border-white/10 bg-[var(--portal-accent)] text-white hover:bg-[var(--portal-accent-hover)]',
+          'border border-transparent bg-[var(--portal-accent)] text-white hover:bg-[var(--portal-accent-hover)]',
         variant === 'secondary' &&
-          'border border-white/10 bg-transparent text-[var(--portal-text-primary)] hover:border-white/25 hover:bg-white/[0.06] hover:text-white',
+          'border border-[var(--portal-border-input)] bg-transparent text-[var(--portal-text-primary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-hover-bg)]',
         variant === 'ghost' &&
-          'border border-transparent bg-transparent text-[var(--portal-text-secondary)] hover:bg-white/[0.05] hover:text-[var(--portal-text-primary)]',
+          'border border-transparent bg-transparent text-[var(--portal-text-secondary)] hover:bg-[var(--portal-hover-bg)] hover:text-[var(--portal-text-primary)]',
         variant === 'danger' &&
-          'border border-rose-500/35 bg-[var(--portal-danger-bg)] text-[var(--portal-danger-text)] hover:border-rose-400/50 hover:bg-rose-500/22 hover:text-white',
+          'border border-rose-500/35 bg-[var(--portal-danger-bg)] text-[var(--portal-danger-text)] hover:border-rose-500/50 hover:bg-rose-600 hover:text-white',
         className,
       )}
       {...props}
@@ -248,9 +248,9 @@ export function PortalTag({
     active: 'bg-[var(--portal-success-bg)] text-[var(--portal-success-text)] ring-1 ring-inset ring-emerald-500/20',
     pending: 'bg-[var(--portal-warning-bg)] text-[var(--portal-warning-text)] ring-1 ring-inset ring-amber-400/20',
     danger: 'bg-[var(--portal-danger-bg)] text-[var(--portal-danger-text)] ring-1 ring-inset ring-rose-500/25',
-    info: 'bg-[var(--portal-info-bg)] text-[var(--portal-info-text)] ring-1 ring-inset ring-white/12',
-    membership: 'bg-[var(--portal-membership-bg)] text-[var(--portal-membership-text)] ring-1 ring-inset ring-blue-400/25',
-    neutral: 'bg-[var(--portal-neutral-bg)] text-[var(--portal-neutral-text)] ring-1 ring-inset ring-white/10',
+    info: 'bg-[var(--portal-info-bg)] text-[var(--portal-info-text)] ring-1 ring-inset ring-[var(--portal-border-subtle)]',
+    membership: 'bg-[var(--portal-membership-bg)] text-[var(--portal-membership-text)] ring-1 ring-inset ring-[var(--portal-accent-text)]/25',
+    neutral: 'bg-[var(--portal-neutral-bg)] text-[var(--portal-neutral-text)] ring-1 ring-inset ring-[var(--portal-border-subtle)]',
   };
 
   return (
@@ -483,7 +483,7 @@ function PortalDateField({
           className={cn(
             'block h-10 w-full rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] pl-3 pr-9 text-sm tabular-nums text-[var(--portal-text-primary)] placeholder:text-[var(--portal-text-muted)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
-            'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+            'focus:outline-none focus:border-[var(--portal-accent)] focus:ring-2 focus:ring-[var(--portal-ring-focus)]',
             bloqueado
               ? 'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]'
               : error
@@ -510,7 +510,7 @@ function PortalDateField({
                 type="button"
                 aria-label="Mes anterior"
                 onClick={() => cambiarMes(-1)}
-                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)] cursor-pointer"
               >
                 <ChevronLeft size={14} aria-hidden="true" />
               </button>
@@ -521,7 +521,7 @@ function PortalDateField({
                 type="button"
                 aria-label="Mes siguiente"
                 onClick={() => cambiarMes(1)}
-                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)] cursor-pointer"
               >
                 <ChevronRight size={14} aria-hidden="true" />
               </button>
@@ -560,7 +560,7 @@ function PortalDateField({
                           ? 'cursor-not-allowed text-[var(--portal-text-muted)]/35 line-through'
                           : celda.enMesActual
                             ? cn(
-                                'cursor-pointer font-medium text-[var(--portal-text-primary)] hover:bg-[var(--portal-surface-2)] hover:text-white',
+                                'cursor-pointer font-medium text-[var(--portal-text-primary)] hover:bg-[var(--portal-surface-2)]',
                                 esHoy && 'border border-[var(--portal-border-hover)]',
                               )
                             : 'cursor-pointer text-[var(--portal-text-muted)]/45 hover:bg-[var(--portal-surface-2)] hover:text-[var(--portal-text-secondary)]',
@@ -579,7 +579,7 @@ function PortalDateField({
                   emitChange('');
                   setOpen(false);
                 }}
-                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-text-secondary)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-text-secondary)] transition-colors hover:text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
               >
                 Limpiar
               </button>
@@ -590,7 +590,7 @@ function PortalDateField({
                   emitChange(hoyIso);
                   setOpen(false);
                 }}
-                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-accent-text)] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                className="rounded-[var(--radius-tag)] px-1.5 py-0.5 font-medium text-[var(--portal-accent-text)] transition-colors hover:text-[var(--portal-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
               >
                 Hoy
               </button>
@@ -645,7 +645,7 @@ export function PortalFieldInput({
         className={cn(
           'block h-10 w-full rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] px-3 text-sm text-[var(--portal-text-primary)] placeholder:text-[var(--portal-text-muted)]',
           'transition-[border-color,background-color,box-shadow] duration-150',
-          'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+          'focus:outline-none focus:border-[var(--portal-accent)] focus:ring-2 focus:ring-[var(--portal-ring-focus)]',
           disabled || readOnly
             ? 'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]'
             : error
@@ -836,7 +836,7 @@ export function PortalFieldSelect({
           className={cn(
             'flex h-10 w-full cursor-pointer items-center justify-between rounded-[var(--radius-control)] border bg-[var(--portal-input-bg)] pl-3 pr-9 text-left text-sm text-[var(--portal-text-primary)]',
             'transition-[border-color,background-color,box-shadow] duration-150',
-            'focus:outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10',
+            'focus:outline-none focus:border-[var(--portal-accent)] focus:ring-2 focus:ring-[var(--portal-ring-focus)]',
             disabled &&
               'cursor-not-allowed border-[var(--portal-border-subtle)] bg-[var(--portal-input-disabled-bg)] text-[var(--portal-text-muted)]',
             error
@@ -1066,7 +1066,7 @@ export function PortalModal({
             type="button"
             onClick={onClose}
             aria-label="Cerrar diálogo"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-white cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] transition-colors hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)] cursor-pointer"
           >
             <X size={15} />
           </button>

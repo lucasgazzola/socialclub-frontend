@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Check, CreditCard, LogIn, UserPlus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, CreditCard, LogIn, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { CLUB } from '@/config/club';
 import { authApi } from '@/features/auth/api/auth.api';
@@ -10,13 +10,15 @@ import type { PlanSocio } from '@/features/club/types';
 import { useMisCuotas } from '@/features/pagos/hooks/useMisCuotas';
 import { useIniciarPagoCuotas } from '@/features/pagos/hooks/useIniciarPagoCuotas';
 import { irAPagar } from '@/features/pasarela/hooks/usePasarela';
-import { SitioHeader } from '@/features/landing/components/SitioHeader';
 import {
+  PortalBrandLogo,
   PortalButton,
   PortalFieldInput,
   PortalSpinner,
   PortalSurface,
 } from '@/features/portal-socio/components/PortalUI';
+import { PortalThemeToggle } from '@/features/portal-socio/components/PortalThemeToggle';
+import { usePortalTheme } from '@/features/portal-socio/hooks/usePortalTheme';
 import { formatearDni } from '@/lib/utils/dni';
 import { recordarVolverA } from '@/lib/utils/volverA';
 import { ROUTES } from '@/routes/paths';
@@ -42,6 +44,7 @@ function nombrePeriodo(periodo: string) {
  */
 export function AsociarmePage() {
   const { usuario, refrescar } = useAuth();
+  usePortalTheme();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { data: club, isLoading: cargandoClub } = useClubPublico();
@@ -78,14 +81,23 @@ export function AsociarmePage() {
   };
 
   return (
-    <div className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-slate-100">
-      <SitioHeader conSecciones={false} />
-      <main className="mx-auto max-w-4xl px-4 pb-20 pt-28 sm:px-6">
-        <header className="text-center">
+    <div className="portal-socio relative min-h-screen bg-[var(--portal-surface-0)] text-[var(--portal-text-primary)] transition-colors duration-200">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 pt-4 sm:px-6 sm:pt-6">
+        <Link
+          to={ROUTES.inicio}
+          className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)]/85 px-3.5 text-sm font-medium text-[var(--portal-text-secondary)] backdrop-blur-sm transition-colors hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] hover:text-[var(--portal-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)]"
+        >
+          <ArrowLeft size={16} aria-hidden /> Volver al sitio
+        </Link>
+        <PortalThemeToggle />
+      </div>
+      <main className="mx-auto max-w-4xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+        <header className="flex flex-col items-center text-center">
+          <PortalBrandLogo size={48} className="mb-3" />
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--portal-text-secondary)]">
             Hacete socio
           </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[var(--portal-text-primary)] sm:text-4xl">
             Sumate a {CLUB.nombreCorto}
           </h1>
         </header>
@@ -99,7 +111,7 @@ export function AsociarmePage() {
         ) : (
           <div className="space-y-5">
             <PortalSurface className="p-6 sm:p-7" aria-labelledby="titulo-plan" role="region">
-              <h2 id="titulo-plan" className="text-base font-semibold text-white">
+              <h2 id="titulo-plan" className="text-base font-semibold text-[var(--portal-text-primary)]">
                 1. Elegí tu plan
               </h2>
               {cargandoClub ? (
@@ -122,10 +134,10 @@ export function AsociarmePage() {
 
             {plan && !usuario && (
               <PortalSurface className="p-6 sm:p-7" aria-labelledby="titulo-cuenta" role="region">
-                <h2 id="titulo-cuenta" className="text-base font-semibold text-white">
+                <h2 id="titulo-cuenta" className="text-base font-semibold text-[var(--portal-text-primary)]">
                   2. Tu cuenta
                 </h2>
-                <p className="mt-1 text-sm text-slate-400">
+                <p className="mt-1 text-sm text-[var(--portal-text-secondary)]">
                   Para asociarte necesitás una cuenta. Si la creás ahora, te mandamos un email para verificarla y
                   después volvés acá a terminar.
                 </p>
@@ -142,12 +154,12 @@ export function AsociarmePage() {
 
             {plan && usuario && (
               <PortalSurface className="p-6 sm:p-7" aria-labelledby="titulo-datos" role="region">
-                <h2 id="titulo-datos" className="text-base font-semibold text-white">
+                <h2 id="titulo-datos" className="text-base font-semibold text-[var(--portal-text-primary)]">
                   {exSocio ? '2. Reactivá tu membresía' : '2. Confirmá tus datos'}
                 </h2>
                 {exSocio ? (
                   <div className="mt-3 space-y-4">
-                    <p className="text-sm text-slate-400">
+                    <p className="text-sm text-[var(--portal-text-secondary)]">
                       Ya fuiste socio del club. Reactivá tu membresía y recuperá tus beneficios sin cargar todo de nuevo.
                     </p>
                     <PortalButton onClick={() => void alReactivar()} disabled={reactivarme.isPending}>
@@ -257,10 +269,11 @@ function Pasos({ actual }: { actual: number }) {
           <li key={paso} className="flex flex-1 items-center gap-2" aria-current={enCurso ? 'step' : undefined}>
             <span
               className={cn(
-                'flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border text-xs font-bold',
-                hecho && 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300',
+                'flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-tag)] border text-xs font-bold',
+                hecho &&
+                  'border-emerald-500/35 bg-[var(--portal-success-bg)] text-[var(--portal-success-text)]',
                 enCurso &&
-                  'border-white/15 bg-[var(--portal-accent)] text-white shadow-[0_8px_24px_-8px_rgba(37,99,235,0.75)]',
+                  'border-transparent bg-[var(--portal-accent)] text-white shadow-[0_8px_24px_-8px_rgba(10,26,79,0.55)]',
                 !hecho &&
                   !enCurso &&
                   'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] text-[var(--portal-text-muted)]',
@@ -268,10 +281,15 @@ function Pasos({ actual }: { actual: number }) {
             >
               {hecho ? <Check size={15} aria-hidden /> : i + 1}
             </span>
-            <span className={cn('hidden text-xs font-semibold sm:inline', enCurso ? 'text-white' : 'text-slate-500')}>
+            <span
+              className={cn(
+                'hidden text-xs font-semibold sm:inline',
+                enCurso ? 'text-[var(--portal-text-primary)]' : 'text-[var(--portal-text-muted)]',
+              )}
+            >
               {paso}
             </span>
-            {i < PASOS.length - 1 && <span className="h-px flex-1 bg-white/[0.10]" aria-hidden />}
+            {i < PASOS.length - 1 && <span className="h-px flex-1 bg-[var(--portal-border-subtle)]" aria-hidden />}
           </li>
         );
       })}
@@ -294,11 +312,11 @@ function OpcionPlan({ plan, elegido, onElegir }: { plan: PlanSocio; elegido: boo
       )}
     >
       <span>
-        <span className="block font-semibold text-white">{plan.nombre}</span>
+        <span className="block font-semibold text-[var(--portal-text-primary)]">{plan.nombre}</span>
         {plan.descripcion && (
           <span className="block text-xs text-[var(--portal-text-secondary)]">{plan.descripcion}</span>
         )}
-        <span className="mt-2 block text-lg font-semibold text-white tabular-nums">
+        <span className="mt-2 block text-lg font-semibold text-[var(--portal-text-primary)] tabular-nums">
           {plan.cuotaMensual != null ? `${moneda.format(plan.cuotaMensual)} / mes` : 'Cuota a confirmar'}
         </span>
       </span>
@@ -307,7 +325,7 @@ function OpcionPlan({ plan, elegido, onElegir }: { plan: PlanSocio; elegido: boo
           'mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2',
           elegido
             ? 'border-[var(--portal-accent)] bg-[var(--portal-accent)] text-white'
-            : 'border-white/25',
+            : 'border-[var(--portal-border-input)]',
         )}
         aria-hidden
       >
@@ -320,12 +338,14 @@ function OpcionPlan({ plan, elegido, onElegir }: { plan: PlanSocio; elegido: boo
 function TarjetaYaSocio() {
   return (
     <PortalSurface className="mx-auto max-w-lg p-8 text-center">
-      <BadgeCheck size={40} className="mx-auto text-emerald-400" aria-hidden />
-      <h2 className="mt-4 text-xl font-semibold text-white">Ya sos socio del club</h2>
-      <p className="mt-2 text-sm text-slate-400">Tu membresía está activa. Podés ver y pagar tus cuotas desde Mi club.</p>
+      <BadgeCheck size={40} className="mx-auto text-[var(--portal-success-text)]" aria-hidden />
+      <h2 className="mt-4 text-xl font-semibold text-[var(--portal-text-primary)]">Ya sos socio del club</h2>
+      <p className="mt-2 text-sm text-[var(--portal-text-secondary)]">
+        Tu membresía está activa. Podés ver y pagar tus cuotas desde Mi club.
+      </p>
       <Link
         to={ROUTES.misCuotas}
-        className="mt-6 inline-flex h-10 items-center gap-2 rounded-[3px] border border-white/10 bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
+        className="mt-6 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-transparent bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
       >
         Ver mis cuotas <ArrowRight size={16} aria-hidden />
       </Link>
@@ -352,11 +372,11 @@ function PasoPrimeraCuota() {
   };
 
   return (
-    <PortalSurface variant="pass" className="mx-auto max-w-lg p-8 text-center" aria-labelledby="titulo-cuota" role="region">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[2px] border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
+    <PortalSurface className="mx-auto max-w-lg p-8 text-center" aria-labelledby="titulo-cuota" role="region">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[var(--radius-control)] border border-emerald-500/30 bg-[var(--portal-success-bg)] text-[var(--portal-success-text)]">
         <BadgeCheck size={28} aria-hidden />
       </span>
-      <h2 id="titulo-cuota" className="mt-4 text-xl font-semibold text-white">
+      <h2 id="titulo-cuota" className="mt-4 text-xl font-semibold text-[var(--portal-text-primary)]">
         ¡Ya sos socio!
       </h2>
       {isLoading ? (
@@ -365,16 +385,21 @@ function PasoPrimeraCuota() {
         </div>
       ) : primera ? (
         <>
-          <p className="mt-2 text-sm text-slate-400">Para completar el alta, pagá tu primera cuota.</p>
-          <div className="mt-6 rounded-[3px] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] p-5">
+          <p className="mt-2 text-sm text-[var(--portal-text-secondary)]">Para completar el alta, pagá tu primera cuota.</p>
+          <div className="mt-6 rounded-[var(--radius-control)] border border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] p-5">
             <p className="text-sm text-[var(--portal-text-secondary)]">Cuota de {nombrePeriodo(primera.periodo)}</p>
-            <p className="mt-1 text-3xl font-semibold text-white tabular-nums">{moneda.format(primera.monto)}</p>
+            <p className="mt-1 text-3xl font-semibold text-[var(--portal-text-primary)] tabular-nums">
+              {moneda.format(primera.monto)}
+            </p>
           </div>
           <PortalButton className="mt-6 w-full" onClick={() => void pagar()} disabled={iniciarPago.isPending}>
             <CreditCard size={16} aria-hidden />
             {iniciarPago.isPending ? 'Abriendo Mercado Pago…' : 'Pagar con Mercado Pago'}
           </PortalButton>
-          <Link to={ROUTES.miClub} className="mt-3 inline-block text-sm font-medium text-[var(--portal-text-secondary)] hover:text-white">
+          <Link
+            to={ROUTES.miClub}
+            className="mt-3 inline-block text-sm font-medium text-[var(--portal-text-secondary)] hover:text-[var(--portal-text-primary)]"
+          >
             Pagar más tarde
           </Link>
         </>
@@ -383,7 +408,7 @@ function PasoPrimeraCuota() {
           <p className="mt-2 text-sm text-[var(--portal-text-secondary)]">No tenés cuotas pendientes. ¡Bienvenido!</p>
           <Link
             to={ROUTES.miClub}
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[3px] border border-white/10 bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-transparent bg-[var(--portal-accent)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--portal-accent-hover)]"
           >
             Ir a Mi club <ArrowRight size={16} aria-hidden />
           </Link>

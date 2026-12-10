@@ -95,16 +95,6 @@ export function PortalPerfilPage() {
       <PortalTitleBar
         title="Editar mis datos"
         summary="Actualizá tu nombre, email y teléfono de contacto."
-        actions={
-          <PortalButton
-            variant="secondary"
-            size="sm"
-            onClick={() => navigate(ROUTES.cambiarContrasena)}
-          >
-            <KeyRound size={14} />
-            Cambiar contraseña
-          </PortalButton>
-        }
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
@@ -114,9 +104,9 @@ export function PortalPerfilPage() {
               {mensajeExito && (
                 <div
                   role="status"
-                  className="flex items-center gap-3 rounded-[var(--radius-control)] border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-200"
+                  className="flex items-center gap-3 rounded-[var(--radius-control)] border border-emerald-500/25 bg-[var(--portal-success-bg)] p-3.5 text-sm text-[var(--portal-success-text)]"
                 >
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--portal-success-text)]" />
                   <span>{mensajeExito}</span>
                 </div>
               )}
@@ -196,7 +186,7 @@ export function PortalPerfilPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-3 border-t border-slate-300/[0.08] pt-5">
+              <div className="flex items-center gap-3 border-t border-[var(--portal-border-subtle)] pt-5">
                 <PortalButton type="submit" variant="primary" disabled={isPending}>
                   {isPending ? 'Guardando cambios…' : 'Guardar cambios'}
                 </PortalButton>
@@ -209,7 +199,7 @@ export function PortalPerfilPage() {
           {membresiaActiva && (
             <PortalSurface className="space-y-4 p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Membresía</h2>
+                <h2 className="text-sm font-semibold text-[var(--portal-text-primary)]">Membresía</h2>
                 <PortalTag tone="info" dot>
                   Activo
                 </PortalTag>
@@ -220,13 +210,13 @@ export function PortalPerfilPage() {
                   <dt className="flex items-center gap-1.5 text-[var(--portal-text-muted)]">
                     <Lock size={13} className="text-[var(--portal-text-muted)]" /> DNI
                   </dt>
-                  <dd className="font-mono text-white tabular-nums">
+                  <dd className="font-mono text-[var(--portal-text-primary)] tabular-nums">
                     {formatearDni(persona?.dni)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--portal-text-muted)]">Categoría</dt>
-                  <dd className="font-medium text-white">
+                  <dd className="font-medium text-[var(--portal-text-primary)]">
                     {membresiaActiva.categoria?.nombre || 'Socio'}
                   </dd>
                 </div>
@@ -256,10 +246,10 @@ export function PortalPerfilPage() {
           {esExSocio && (
             <PortalSurface className="space-y-3 p-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-white">Ex-socio</h2>
+                <h2 className="text-sm font-semibold text-[var(--portal-text-primary)]">Ex-socio</h2>
                 <PortalTag tone="pending">Inactivo</PortalTag>
               </div>
-              <p className="text-xs leading-relaxed text-slate-400">
+              <p className="text-xs leading-relaxed text-[var(--portal-text-secondary)]">
                 Podés reactivar tu membresía cuando quieras para recuperar el acceso completo y
                 beneficios del club.
               </p>
@@ -282,9 +272,9 @@ export function PortalPerfilPage() {
             </PortalSurface>
           )}
 
-          <PortalSurface variant="muted" className="space-y-2.5 p-5">
-            <h2 className="text-sm font-semibold text-white">Seguridad de la cuenta</h2>
-            <p className="text-xs leading-relaxed text-slate-400">
+          <PortalSurface className="space-y-2.5 p-5">
+            <h2 className="text-sm font-semibold text-[var(--portal-text-primary)]">Seguridad de la cuenta</h2>
+            <p className="text-xs leading-relaxed text-[var(--portal-text-secondary)]">
               Actualizá tu contraseña de acceso confirmando la actual.
             </p>
             <PortalButton
@@ -293,6 +283,7 @@ export function PortalPerfilPage() {
               className="w-full"
               onClick={() => navigate(ROUTES.cambiarContrasena)}
             >
+              <KeyRound size={14} />
               Cambiar contraseña
             </PortalButton>
           </PortalSurface>

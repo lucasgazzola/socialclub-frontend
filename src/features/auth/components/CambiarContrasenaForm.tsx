@@ -115,7 +115,7 @@ export function CambiarContrasenaForm() {
         />
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[var(--portal-text-muted)]">
         La nueva contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un
         número y un carácter especial.
       </p>

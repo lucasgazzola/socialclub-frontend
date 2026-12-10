@@ -84,7 +84,7 @@ export function PortalResultadoPagoPage() {
         <Acciones>
           <Link
             to={ROUTES.miClub}
-            className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-white/10 bg-transparent px-4 text-sm font-medium text-[var(--portal-text-primary)] transition-colors hover:border-white/25 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="inline-flex h-10 items-center rounded-[var(--radius-control)] border border-[var(--portal-border-input)] bg-transparent px-4 text-sm font-medium text-[var(--portal-text-primary)] transition-colors hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)]"
           >
             Ir al inicio
           </Link>

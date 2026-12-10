@@ -39,7 +39,7 @@ export function LoginPage() {
         ¿No tenés cuenta?{' '}
         <Link
           to={ROUTES.register}
-          className="font-medium text-[var(--portal-accent-text)] hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-[var(--radius-tag)]"
+          className="font-medium text-[var(--portal-accent-text)] hover:text-[var(--portal-accent-hover)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] rounded-[var(--radius-tag)]"
         >
           Registrate
         </Link>

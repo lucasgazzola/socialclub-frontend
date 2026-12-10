@@ -7,10 +7,14 @@
  *
  * Los datos de contacto son DE EJEMPLO: reemplazarlos por los reales del club.
  */
+export type TemaPortal = 'claro' | 'oscuro';
+
 export const CLUB = {
   nombre: 'Club Sportivo Unión de Ordóñez',
   nombreCorto: 'Unión de Ordóñez',
   localidad: 'Ordóñez, Córdoba',
+  /** Tema inicial para Login, Asociarse y Portal de Socios (el usuario puede alternarlo). */
+  temaPorDefecto: 'claro' as TemaPortal,
   lema: 'Deporte, comunidad y familia en Ordóñez',
   mision:
     'Promover el desarrollo integral de niños, jóvenes y familias de nuestra comunidad a través de la práctica deportiva.',

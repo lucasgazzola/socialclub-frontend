@@ -191,7 +191,7 @@ export function PortalDocumentacionPage() {
                           href={`${env.apiUrl}/documentacion/${doc.id}/archivo`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-white"
+                          className="ml-2 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-[var(--portal-text-primary)]"
                         >
                           <span>Ver archivo</span>
                           <ExternalLink size={11} />
@@ -414,7 +414,7 @@ export function PortalDocumentacionPage() {
                           href={`${env.apiUrl}/documentacion/${doc.id}/archivo`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2.5 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-white"
+                          className="ml-2.5 inline-flex items-center gap-1 text-[var(--portal-text-secondary)] underline decoration-[var(--portal-border-hover)] underline-offset-2 hover:text-[var(--portal-text-primary)]"
                         >
                           <span>Ver archivo</span>
                           <ExternalLink size={11} />

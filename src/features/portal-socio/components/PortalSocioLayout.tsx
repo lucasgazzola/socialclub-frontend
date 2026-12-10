@@ -22,6 +22,8 @@ import { ROUTES, cruzaZonas } from '@/routes/paths';
 import { CLUB } from '@/config/club';
 import { cn } from '@/lib/utils/cn';
 import { PortalBrandLogo } from './PortalUI';
+import { PortalThemeToggle } from './PortalThemeToggle';
+import { usePortalTheme } from '../hooks/usePortalTheme';
 
 interface AsideNavItem {
   to: string;
@@ -102,7 +104,7 @@ function NavGroup({
             ? 'min-h-[50px] px-1 py-3.5 text-left text-[15px] font-medium cursor-pointer'
             : 'px-2.5 py-3 text-left text-[13.5px] font-medium cursor-pointer',
           contieneRutaActiva
-            ? 'text-white hover:bg-[var(--nav-hover-bg)]'
+            ? 'text-[var(--portal-text-primary)] hover:bg-[var(--nav-hover-bg)]'
             : NAV_HOVER_INACTIVE,
         )}
       >
@@ -119,8 +121,8 @@ function NavGroup({
             className={cn(
               'shrink-0 transition-colors',
               contieneRutaActiva
-                ? 'text-white/85'
-                : 'text-white/50 group-hover:text-[var(--nav-hover-text)]',
+                ? 'text-[var(--portal-text-primary)]'
+                : 'text-[var(--portal-text-muted)] group-hover:text-[var(--nav-hover-text)]',
             )}
           />
           <span>{label}</span>
@@ -128,8 +130,8 @@ function NavGroup({
         <ChevronRight
           size={mobile ? 16 : 14}
           className={cn(
-            'shrink-0 text-white/40 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-white/75',
-            abierto && 'rotate-90 text-white/80',
+            'shrink-0 text-[var(--portal-text-muted)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:text-[var(--portal-text-primary)]',
+            abierto && 'rotate-90 text-[var(--portal-text-primary)]',
           )}
           aria-hidden="true"
         />
@@ -164,7 +166,7 @@ function NavGroup({
                         'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
                         isActive
                           ? 'text-[var(--nav-active-text)]'
-                          : 'text-white/35 group-hover:text-white/75',
+                          : 'text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]',
                       )}
                     />
                   </>
@@ -247,6 +249,8 @@ export function PortalSocioLayout() {
     };
   }, [drawerAbierto]);
 
+  const { esClaro } = usePortalTheme();
+
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
@@ -256,12 +260,18 @@ export function PortalSocioLayout() {
     const prevBodyOverscroll = body.style.overscrollBehavior;
     const prevScheme = html.style.colorScheme;
 
-    const fondoBaseTono = tono === 'a' ? '#0c0d10' : tono === 'b' ? '#0b0b0e' : '#09090B';
+    const fondoBaseTono = esClaro
+      ? '#ffffff'
+      : tono === 'a'
+        ? '#0c0d10'
+        : tono === 'b'
+          ? '#0b0b0e'
+          : '#09090B';
     html.style.backgroundColor = fondoBaseTono;
     body.style.backgroundColor = fondoBaseTono;
     html.style.overscrollBehavior = 'none';
     body.style.overscrollBehavior = 'none';
-    html.style.colorScheme = 'dark';
+    html.style.colorScheme = esClaro ? 'light' : 'dark';
 
     return () => {
       html.style.backgroundColor = prevHtmlBg;
@@ -270,7 +280,7 @@ export function PortalSocioLayout() {
       body.style.overscrollBehavior = prevBodyOverscroll;
       html.style.colorScheme = prevScheme;
     };
-  }, [tono]);
+  }, [tono, esClaro]);
 
   const tieneMembresia = Boolean(usuario?.persona?.membresias?.some((m) => m.activo));
   const membresiaActiva = usuario?.persona?.membresias?.find((m) => m.activo);
@@ -354,7 +364,7 @@ export function PortalSocioLayout() {
                   'shrink-0 transition-colors',
                   isActive
                     ? 'text-[var(--nav-active-text)]'
-                    : 'text-white/50 group-hover:text-[var(--nav-hover-text)]',
+                    : 'text-[var(--portal-text-muted)] group-hover:text-[var(--nav-hover-text)]',
                 )}
               />
               <span>{label}</span>
@@ -365,7 +375,7 @@ export function PortalSocioLayout() {
                 'shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5',
                 isActive
                   ? 'text-[var(--nav-active-text)]'
-                  : 'text-white/35 group-hover:text-white/75',
+                  : 'text-[var(--portal-text-muted)] group-hover:text-[var(--portal-text-primary)]',
               )}
             />
           </>
@@ -388,7 +398,7 @@ export function PortalSocioLayout() {
           <div className="min-w-0">
             <p
               className={cn(
-                'truncate font-semibold tracking-[-0.02em] text-white',
+                'truncate font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]',
                 mobile ? 'text-[18px]' : 'text-[16px]',
               )}
             >
@@ -480,14 +490,14 @@ export function PortalSocioLayout() {
             <span className="flex items-center gap-3">
               <LogOut
                 size={mobile ? 17 : 15}
-                className="shrink-0 text-white/50 transition-colors group-hover:text-[var(--nav-hover-text)]"
+                className="shrink-0 text-[var(--portal-text-muted)] transition-colors group-hover:text-[var(--nav-hover-text)]"
               />
               <span>Cerrar sesión</span>
             </span>
             {mobile && (
               <ChevronRight
                 size={16}
-                className="shrink-0 text-white/35 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-white/75"
+                className="shrink-0 text-[var(--portal-text-muted)] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5 group-hover:text-[var(--portal-text-primary)]"
                 aria-hidden="true"
               />
             )}
@@ -500,34 +510,40 @@ export function PortalSocioLayout() {
   return (
     <div
       data-tono={tono}
-      className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-[var(--portal-text-primary)] flex flex-col"
+      className="portal-socio min-h-screen bg-[var(--portal-surface-0)] text-[var(--portal-text-primary)] transition-colors duration-200 flex flex-col"
     >
       {/* Móvil (<lg): fluye con el scroll como River ID (desaparece al bajar). Desktop (lg+): sticky intacto. */}
-      <header className="relative z-40 h-16 bg-[var(--portal-surface-0)] lg:sticky lg:top-0 lg:bg-[var(--portal-surface-0)]/95 lg:backdrop-blur-md">
+      <header className="relative z-40 h-16 border-b border-[var(--portal-border-subtle)] bg-[var(--portal-surface-0)] lg:sticky lg:top-0 lg:bg-[var(--portal-surface-0)]/95 lg:backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <NavLink
             to={ROUTES.miClub}
-            className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)]"
           >
             <PortalBrandLogo size={38} />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
+            <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
               {CLUB.nombreCorto}
             </span>
           </NavLink>
 
-          <button
-            type="button"
-            onClick={() => setDrawerAbierto(true)}
-            aria-label="Abrir menú"
-            aria-expanded={drawerAbierto}
-            className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-white/90 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 lg:hidden cursor-pointer"
-          >
-            <Menu size={22} />
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <PortalThemeToggle />
+            <button
+              type="button"
+              onClick={() => setDrawerAbierto(true)}
+              aria-label="Abrir menú"
+              aria-expanded={drawerAbierto}
+              className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-[var(--portal-text-primary)] transition-colors hover:bg-[var(--portal-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
+            >
+              <Menu size={22} />
+            </button>
+          </div>
 
-          <span className="hidden text-xs font-medium text-[var(--portal-text-muted)] lg:inline">
-            Portal del Socio
-          </span>
+          <div className="hidden items-center gap-3 lg:flex">
+            <span className="text-xs font-medium text-[var(--portal-text-muted)]">
+              Portal del Socio
+            </span>
+            <PortalThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -544,14 +560,14 @@ export function PortalSocioLayout() {
           )}
         >
           {/* Cabecera fija en su lugar (la marca no se mueve al bajar/subir el menú) */}
-          <div className="relative z-20 flex h-16 shrink-0 items-center justify-between bg-[var(--portal-surface-0)] px-4 sm:px-6">
+          <div className="relative z-20 flex h-16 shrink-0 items-center justify-between border-b border-[var(--portal-border-subtle)] bg-[var(--portal-surface-0)] px-4 sm:px-6">
             <NavLink
               to={ROUTES.miClub}
               onClick={() => setDrawerAbierto(false)}
-              className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+              className="flex items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)]"
             >
               <PortalBrandLogo size={38} />
-              <span className="text-[15px] font-semibold tracking-[-0.02em] text-white">
+              <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--portal-text-primary)]">
                 {CLUB.nombreCorto}
               </span>
             </NavLink>
@@ -559,7 +575,7 @@ export function PortalSocioLayout() {
               type="button"
               onClick={() => setDrawerAbierto(false)}
               aria-label="Cerrar menú"
-              className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-white/90 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 cursor-pointer"
+              className="-mr-2 flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] text-[var(--portal-text-primary)] transition-colors hover:bg-[var(--portal-hover-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-ring-focus)] cursor-pointer"
             >
               <X size={22} />
             </button>
@@ -570,14 +586,14 @@ export function PortalSocioLayout() {
             <div
               aria-hidden="true"
               className={cn(
-                'absolute inset-0 bg-black/75 backdrop-blur-[2px]',
+                'absolute inset-0 bg-black/50 backdrop-blur-[2px]',
                 drawerAbierto ? 'portal-mobile-backdrop-enter' : 'portal-mobile-backdrop-exit',
               )}
             />
 
             <div
               className={cn(
-                'relative flex h-full w-full flex-col overflow-y-auto border-b border-white/10 bg-[var(--portal-surface-0)] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl shadow-black',
+                'relative flex h-full w-full flex-col overflow-y-auto border-b border-[var(--portal-border-subtle)] bg-[var(--portal-surface-0)] px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl',
                 drawerAbierto ? 'portal-mobile-sheet-enter' : 'portal-mobile-sheet-exit',
               )}
             >

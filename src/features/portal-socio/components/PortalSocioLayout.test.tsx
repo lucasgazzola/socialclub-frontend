@@ -137,7 +137,7 @@ describe('PortalSocioLayout', () => {
 
     const btnCuenta = screen.getByRole('button', { name: /Mi cuenta/i });
     expect(btnCuenta).toHaveAttribute('aria-expanded', 'true');
-    expect(btnCuenta).toHaveClass('text-white');
+    expect(btnCuenta).toHaveClass('text-[var(--portal-text-primary)]');
     expect(btnCuenta.querySelector('[data-nav-bar="true"]')).toBeInTheDocument();
     expect(container.querySelectorAll('[data-nav-bar="true"]')).toHaveLength(1);
 
@@ -158,7 +158,7 @@ describe('PortalSocioLayout', () => {
     const btnCuenta = screen.getByRole('button', { name: /Mi cuenta/i });
 
     expect(btnCuotas).toHaveAttribute('aria-expanded', 'true');
-    expect(btnCuotas).toHaveClass('text-white');
+    expect(btnCuotas).toHaveClass('text-[var(--portal-text-primary)]');
     expect(btnCuotas.querySelector('[data-nav-bar="true"]')).toBeInTheDocument();
     expect(btnCuenta).toHaveAttribute('aria-expanded', 'false');
     expect(container.querySelectorAll('[data-nav-bar="true"]')).toHaveLength(1);

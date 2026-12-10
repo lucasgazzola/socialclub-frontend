@@ -36,7 +36,7 @@ export function PortalSimuladorPagoPage() {
 
       <PortalSurface className="mx-auto max-w-xl p-6 sm:p-7">
         {!referencia ? (
-          <p className="text-center text-sm text-slate-400">Falta la referencia de la orden.</p>
+          <p className="text-center text-sm text-[var(--portal-text-secondary)]">Falta la referencia de la orden.</p>
         ) : isLoading ? (
           <div className="flex justify-center py-8">
             <PortalSpinner />
@@ -56,10 +56,10 @@ export function PortalSimuladorPagoPage() {
               <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--portal-text-muted)]">
                 Concepto
               </div>
-              <div className="mt-1 text-sm font-semibold text-white">{orden.descripcion}</div>
+              <div className="mt-1 text-sm font-semibold text-[var(--portal-text-primary)]">{orden.descripcion}</div>
               <div className="mt-3 flex items-center justify-between border-t border-[var(--portal-border-subtle)] pt-3">
                 <span className="text-sm font-medium text-[var(--portal-text-secondary)]">Total</span>
-                <span className="text-lg font-semibold text-white tabular-nums">
+                <span className="text-lg font-semibold text-[var(--portal-text-primary)] tabular-nums">
                   ${orden.monto.toLocaleString('es-AR', { minimumFractionDigits: 2 })}
                 </span>
               </div>
