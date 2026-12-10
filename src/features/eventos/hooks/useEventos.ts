@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { eventosApi } from '../api/eventos.api';
@@ -19,16 +20,20 @@ export function useEventos(params?: FiltrarEventosParams) {
     queryFn: () => eventosApi.list(params),
   });
 
-  // Inyectar tempImageUrl en los items del resultado paginado
-  const dataConTempImages: EventosPaginados | undefined = query.data
-    ? {
-        ...query.data,
-        items: query.data.items.map((ev) => ({
-          ...ev,
-          tempImageUrl: tempImagesMap.get(ev.id) ?? null,
-        })),
-      }
-    : undefined;
+  // Inyectar tempImageUrl manteniendo referencia estable entre renders
+  const dataConTempImages: EventosPaginados | undefined = useMemo(
+    () =>
+      query.data
+        ? {
+            ...query.data,
+            items: query.data.items.map((ev) => ({
+              ...ev,
+              tempImageUrl: tempImagesMap.get(ev.id) ?? null,
+            })),
+          }
+        : undefined,
+    [query.data],
+  );
 
   return {
     ...query,

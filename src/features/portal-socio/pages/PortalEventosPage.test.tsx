@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/test-utils';
 import { ROUTES } from '@/routes/paths';
 import { PortalEventosPage } from './PortalEventosPage';
@@ -169,5 +170,43 @@ describe('PortalEventosPage', () => {
       'Inscripción cerrada',
     );
     expect(within(screen.getByTestId('evento-card-13')).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('usa paginación incremental con botón Cargar más acumulando resultados sin botones Anterior/Siguiente', async () => {
+    const user = userEvent.setup();
+    const pagina1 = {
+      items: [{ ...baseEvento, id: 1, nombre: 'Evento página 1' }],
+      total: 2,
+      pagina: 1,
+      porPagina: 6,
+      totalPaginas: 2,
+    };
+    const pagina2 = {
+      items: [{ ...baseEvento, id: 2, nombre: 'Evento página 2' }],
+      total: 2,
+      pagina: 2,
+      porPagina: 6,
+      totalPaginas: 2,
+    };
+
+    mockUseEventos.mockImplementation((params?: { pagina?: number }) => ({
+      data: params?.pagina === 2 ? pagina2 : pagina1,
+      isLoading: false,
+      isFetching: false,
+      isError: false,
+    }));
+
+    renderWithProviders(<PortalEventosPage />);
+
+    expect(screen.getByText('Evento página 1')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Siguiente/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Anterior/i })).not.toBeInTheDocument();
+
+    const btnCargarMas = screen.getByRole('button', { name: /Cargar más/i });
+    await user.click(btnCargarMas);
+
+    expect(screen.getByText('Evento página 1')).toBeInTheDocument();
+    expect(screen.getByText('Evento página 2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Cargar más/i })).not.toBeInTheDocument();
   });
 });

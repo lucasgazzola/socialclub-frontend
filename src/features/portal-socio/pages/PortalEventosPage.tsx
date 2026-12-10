@@ -1,10 +1,8 @@
-﻿import { useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Calendar,
   CalendarPlus,
-  ChevronLeft,
-  ChevronRight,
   MapPin,
   Search,
   SlidersHorizontal,
@@ -102,6 +100,17 @@ export function PortalEventosPage() {
   const [ordenar, setOrdenar] = useState<FiltrarEventosParams['ordenar']>('fecha');
   const [estado, setEstado] = useState<EstadoEventoBackend | ''>('');
   const [filtrosMovilAbiertos, setFiltrosMovilAbiertos] = useState(false);
+  const [acumulados, setAcumulados] = useState<{
+    clave: string;
+    ultimaPagina: number;
+    items: Evento[];
+  }>({
+    clave: '',
+    ultimaPagina: 0,
+    items: [],
+  });
+
+  const claveFiltros = `${search}|${fechaDesde}|${fechaHasta}|${ordenar ?? ''}|${estado}`;
 
   const params: FiltrarEventosParams = {
     pagina,
@@ -113,10 +122,36 @@ export function PortalEventosPage() {
     ...(estado ? { estado } : {}),
   };
 
-  const { data: paginado, isLoading, isError } = useEventos(params);
+  const { data: paginado, isLoading, isFetching, isError } = useEventos(params);
   const totalPaginas = paginado?.totalPaginas ?? 1;
   const total = paginado?.total ?? 0;
-  const eventos = paginado?.items ?? [];
+
+  useEffect(() => {
+    if (!paginado?.items) return;
+    setAcumulados((prev) => {
+      if (pagina === 1 || prev.clave !== claveFiltros) {
+        const mismos =
+          prev.clave === claveFiltros &&
+          prev.ultimaPagina === 1 &&
+          prev.items.length === paginado.items.length &&
+          prev.items.every((item, i) => item.id === paginado.items[i]?.id);
+        if (mismos) return prev;
+        return { clave: claveFiltros, ultimaPagina: 1, items: paginado.items };
+      }
+      const existentes = new Set(prev.items.map((e) => e.id));
+      const nuevos = paginado.items.filter((e) => !existentes.has(e.id));
+      if (nuevos.length === 0 && prev.ultimaPagina === pagina) return prev;
+      return { clave: claveFiltros, ultimaPagina: pagina, items: [...prev.items, ...nuevos] };
+    });
+  }, [paginado, pagina, claveFiltros]);
+
+  const eventos =
+    acumulados.clave === claveFiltros && acumulados.items.length > 0
+      ? acumulados.items
+      : (paginado?.items ?? []);
+  const cargandoInicial = isLoading && pagina === 1;
+  const cargandoMas = Boolean(isFetching) && pagina > 1;
+  const hayMas = pagina < totalPaginas && eventos.length < total;
 
   const cantidadFiltrosAvanzados =
     (fechaDesde ? 1 : 0) +
@@ -337,7 +372,7 @@ export function PortalEventosPage() {
         </div>
       </PortalSurface>
 
-      {isLoading ? (
+      {cargandoInicial ? (
         <div className="flex h-48 items-center justify-center">
           <PortalSpinner />
         </div>
@@ -473,31 +508,19 @@ export function PortalEventosPage() {
             })}
           </div>
 
-          {totalPaginas > 1 && (
-            <div className="flex flex-col gap-3 pt-2 text-xs text-[var(--portal-text-muted)] sm:flex-row sm:items-center sm:justify-between">
-              <span className="tabular-nums">
-                Página {pagina} de {totalPaginas} · {total} eventos
-              </span>
-              <div className="flex items-center gap-2">
-                <PortalButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={pagina <= 1}
-                  onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeft size={14} />
-                  Anterior
-                </PortalButton>
-                <PortalButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={pagina >= totalPaginas}
-                  onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
-                >
-                  Siguiente
-                  <ChevronRight size={14} />
-                </PortalButton>
-              </div>
+          {(hayMas || cargandoMas) && (
+            <div className="flex flex-col items-center gap-3 pt-4">
+              <PortalButton
+                variant="primary"
+                className="min-w-[168px]"
+                disabled={cargandoMas}
+                onClick={() => setPagina((p) => p + 1)}
+              >
+                Cargar más
+              </PortalButton>
+              {cargandoMas && (
+                <PortalSpinner className="h-7 w-7 border-[3px] border-transparent border-t-[var(--portal-accent-text)] border-r-[var(--portal-accent-text)]" />
+              )}
             </div>
           )}
         </div>
