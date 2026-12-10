@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '@/test/test-utils';
 import type { EspacioParaReserva, PresupuestoReserva } from '@/features/reservas/types';
@@ -97,7 +97,7 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     api.presupuesto.mockResolvedValue(presupuestoBase());
   });
 
-  it('renderiza selector custom oscuro sin <select> nativos, deshabilita bloques ocupados y calcula presupuesto', async () => {
+  it('muestra catálogo de espacios en cards, al elegir uno abre calendario sin <select> nativos y calcula presupuesto', async () => {
     const user = userEvent.setup();
     const { fecha15 } = siguienteMesInfo();
     api.disponibilidad.mockResolvedValue({
@@ -116,7 +116,11 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     });
 
     const { container } = renderWithProviders(<PortalSolicitarReservaPage />);
-    await screen.findByLabelText(/Elegí el espacio/i);
+    const cardCancha = await screen.findByTestId('espacio-card-1');
+    expect(within(cardCancha).getByText('Cancha Fútbol 5')).toBeInTheDocument();
+    expect(screen.getByTestId('espacio-card-2')).toBeInTheDocument();
+
+    await user.click(within(cardCancha).getByRole('button', { name: /^Reservar$/i }));
     expect(container.querySelectorAll('select')).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Mes siguiente' }));
@@ -139,7 +143,7 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     });
   });
 
-  it('en modalidad DIA_COMPLETO cambia con PortalFieldSelect, deshabilita días ocupados y omite horarios', async () => {
+  it('en modalidad DIA_COMPLETO permite elegir desde el catálogo, deshabilita días ocupados y omite horarios', async () => {
     const user = userEvent.setup();
     const { fecha15, fecha16 } = siguienteMesInfo();
     api.disponibilidad.mockResolvedValue({
@@ -158,9 +162,8 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     });
 
     renderWithProviders(<PortalSolicitarReservaPage />);
-    const triggerEspacio = await screen.findByLabelText(/Elegí el espacio/i);
-    await user.click(triggerEspacio);
-    await user.click(screen.getByRole('option', { name: /Salón Principal/i }));
+    const cardSalon = await screen.findByTestId('espacio-card-2');
+    await user.click(within(cardSalon).getByRole('button', { name: /^Reservar$/i }));
 
     await user.click(screen.getByRole('button', { name: 'Mes siguiente' }));
     expect(await screen.findByRole('button', { name: new RegExp(`Día ${fecha15}`) })).toBeDisabled();
@@ -173,6 +176,69 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     await waitFor(() => {
       expect(api.presupuesto).toHaveBeenCalledWith({ espacioId: 2, fecha: fecha16 });
     });
+  });
+
+  it('agrupa subespacios dentro de la card del espacio padre y ofrece selector rápido de sectores al reservar', async () => {
+    const user = userEvent.setup();
+    const quinchoPadre: EspacioParaReserva = {
+      ...salonDiaCompleto,
+      id: 10,
+      nombre: 'Quincho Principal',
+      precio: 60000,
+      capacidadMaxima: 60,
+      subespacios: [
+        { id: 11, nombre: 'Parrilla 1' },
+        { id: 12, nombre: 'Parrilla 2' },
+      ],
+    };
+    const parrilla1: EspacioParaReserva = {
+      ...canchaPorHora,
+      id: 11,
+      nombre: 'Parrilla 1',
+      precio: 20000,
+      capacidadMaxima: 15,
+      espacioPadreId: 10,
+      espacioPadre: { id: 10, nombre: 'Quincho Principal' },
+      subespacios: [],
+    };
+    const parrilla2: EspacioParaReserva = {
+      ...canchaPorHora,
+      id: 12,
+      nombre: 'Parrilla 2',
+      precio: 22000,
+      capacidadMaxima: 15,
+      espacioPadreId: 10,
+      espacioPadre: { id: 10, nombre: 'Quincho Principal' },
+      subespacios: [],
+    };
+    api.espaciosDisponibles.mockResolvedValue([quinchoPadre, parrilla1, parrilla2]);
+
+    renderWithProviders(<PortalSolicitarReservaPage />);
+
+    // Los subespacios no duplican cards en el catálogo; la card queda compacta con «Desde» y el conteo
+    const cardQuincho = await screen.findByTestId('espacio-card-10');
+    expect(screen.queryByTestId('espacio-card-11')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('espacio-card-12')).not.toBeInTheDocument();
+    expect(within(cardQuincho).getByText(/2 sectores o completo/i)).toBeInTheDocument();
+    expect(within(cardQuincho).getByText(/Desde/i)).toBeInTheDocument();
+
+    // Al entrar al detalle con Reservar, se elige Espacio completo o cualquier sector
+    await user.click(within(cardQuincho).getByRole('button', { name: /^Reservar$/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Quincho Principal' })).toBeInTheDocument();
+    const grupoSectores = screen.getByRole('group', { name: /Sectores de Quincho Principal/i });
+    expect(within(grupoSectores).getByRole('button', { name: /Espacio completo/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // Al cambiar de sector, el título principal queda fijo en el espacio padre y solo cambia el sector/calendario
+    await user.click(within(grupoSectores).getByRole('button', { name: /Parrilla 1/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Quincho Principal' })).toBeInTheDocument();
+    expect(within(grupoSectores).getByRole('button', { name: /Parrilla 1/i })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(within(grupoSectores).getByRole('button', { name: /Parrilla 2/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Quincho Principal' })).toBeInTheDocument();
+    expect(within(grupoSectores).getByRole('button', { name: /Parrilla 2/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('bloquea envío sin disponibilidad y emite código RES-XXXXXX al confirmar', async () => {
@@ -218,7 +284,8 @@ describe('US-59 · PortalSolicitarReservaPage (nativo del Portal de Socios)', ()
     });
 
     renderWithProviders(<PortalSolicitarReservaPage />);
-    await screen.findByLabelText(/Elegí el espacio/i);
+    const cardCancha = await screen.findByTestId('espacio-card-1');
+    await user.click(within(cardCancha).getByRole('button', { name: /^Reservar$/i }));
 
     await user.click(screen.getByRole('button', { name: 'Mes siguiente' }));
     await user.click(await screen.findByRole('button', { name: new RegExp(`Día ${fecha15}`) }));

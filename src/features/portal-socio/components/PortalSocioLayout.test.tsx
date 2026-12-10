@@ -254,4 +254,25 @@ describe('PortalSocioLayout', () => {
     expect(screen.queryByRole('dialog', { name: /Menú del portal de socio/i })).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('muestra "Mis reservas" como grupo desplegable con "Mis solicitudes" y "Reservar espacio"', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithProviders(<PortalSocioLayout />, {
+      ruta: ROUTES.solicitarReserva,
+    });
+
+    const btnReservas = screen.getByRole('button', { name: /Mis reservas/i });
+    expect(btnReservas).toHaveAttribute('aria-expanded', 'true');
+    expect(container.querySelectorAll('[data-nav-bar="true"]')).toHaveLength(1);
+
+    const linkSolicitudes = screen.getByRole('link', { name: /Mis solicitudes/i });
+    const linkReservar = screen.getByRole('link', { name: /Reservar espacio/i });
+    expect(linkSolicitudes).toHaveAttribute('href', ROUTES.misReservas);
+    expect(linkReservar).toHaveAttribute('href', ROUTES.solicitarReserva);
+    expect(linkReservar).toHaveAttribute('aria-current', 'page');
+    expect(linkSolicitudes).not.toHaveAttribute('aria-current', 'page');
+
+    await user.click(btnReservas);
+    expect(btnReservas).toHaveAttribute('aria-expanded', 'false');
+  });
 });

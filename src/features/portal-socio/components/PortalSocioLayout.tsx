@@ -39,11 +39,18 @@ interface AsideSubItem {
   end?: boolean;
 }
 
-const LINKS_DESPUES_DE_CUOTAS: AsideNavItem[] = [
+const LINKS_ANTES_DE_RESERVAS: AsideNavItem[] = [
   { to: ROUTES.hacermeSocio, label: 'Hacerme socio', icon: UserPlus, soloSinMembresia: true },
   { to: ROUTES.eventos, label: 'Eventos', icon: CalendarDays },
   { to: ROUTES.misEntradas, label: 'Mis entradas', icon: Ticket },
-  { to: ROUTES.misReservas, label: 'Mis reservas', icon: CalendarClock },
+];
+
+const MIS_RESERVAS_SUBITEMS: AsideSubItem[] = [
+  { to: ROUTES.misReservas, label: 'Mis solicitudes', end: true },
+  { to: ROUTES.solicitarReserva, label: 'Reservar espacio', end: true },
+];
+
+const LINKS_DESPUES_DE_RESERVAS: AsideNavItem[] = [
   { to: ROUTES.solicitarInscripcion, label: 'Disciplinas', icon: Dumbbell },
   { to: ROUTES.miDocumentacion, label: 'Documentación', icon: FileText },
 ];
@@ -54,6 +61,7 @@ const MI_CUENTA_SUBITEMS: AsideSubItem[] = [
 ];
 
 const ID_GRUPO_CUOTAS = 'mis-cuotas';
+const ID_GRUPO_RESERVAS = 'mis-reservas';
 const ID_GRUPO_CUENTA = 'mi-cuenta';
 
 const NAV_ITEM_BASE =
@@ -197,6 +205,7 @@ export function PortalSocioLayout() {
   const tono: 'base' | 'a' | 'b' = tonoParam === 'a' || tonoParam === 'b' ? tonoParam : 'base';
 
   const rutaEnMisCuotas = location.pathname.startsWith(ROUTES.misCuotas);
+  const rutaEnMisReservas = location.pathname.startsWith(ROUTES.misReservas);
   const rutaEnMiCuenta = MI_CUENTA_SUBITEMS.some((sub) =>
     sub.end
       ? location.pathname === sub.to
@@ -206,6 +215,7 @@ export function PortalSocioLayout() {
   // Solo un grupo expandible abierto a la vez; arranca abierto el que contiene la ruta activa.
   const [grupoAbierto, setGrupoAbierto] = useState<string | null>(() => {
     if (rutaEnMisCuotas) return ID_GRUPO_CUOTAS;
+    if (rutaEnMisReservas) return ID_GRUPO_RESERVAS;
     if (rutaEnMiCuenta) return ID_GRUPO_CUENTA;
     return null;
   });
@@ -213,10 +223,12 @@ export function PortalSocioLayout() {
   useEffect(() => {
     if (rutaEnMisCuotas) {
       setGrupoAbierto(ID_GRUPO_CUOTAS);
+    } else if (rutaEnMisReservas) {
+      setGrupoAbierto(ID_GRUPO_RESERVAS);
     } else if (rutaEnMiCuenta) {
       setGrupoAbierto(ID_GRUPO_CUENTA);
     }
-  }, [rutaEnMisCuotas, rutaEnMiCuenta]);
+  }, [rutaEnMisCuotas, rutaEnMisReservas, rutaEnMiCuenta]);
 
   useEffect(() => {
     if (drawerAbierto) {
@@ -297,7 +309,10 @@ export function PortalSocioLayout() {
     { to: ROUTES.miCuotaDeportiva, label: 'Cuota deportiva', end: true },
   ];
 
-  const linksPostCuotas = LINKS_DESPUES_DE_CUOTAS.filter(
+  const linksAntesDeReservas = LINKS_ANTES_DE_RESERVAS.filter(
+    (item) => !item.soloSinMembresia || !tieneMembresia,
+  );
+  const linksDespuesDeReservas = LINKS_DESPUES_DE_RESERVAS.filter(
     (item) => !item.soloSinMembresia || !tieneMembresia,
   );
 
@@ -451,7 +466,22 @@ export function PortalSocioLayout() {
             />
           )}
 
-          {linksPostCuotas.map((item) => renderPrimerNivelLink(item, mobile, onNavigate))}
+          {linksAntesDeReservas.map((item) => renderPrimerNivelLink(item, mobile, onNavigate))}
+
+          <NavGroup
+            id={ID_GRUPO_RESERVAS}
+            label="Mis reservas"
+            icon={CalendarClock}
+            subitems={MIS_RESERVAS_SUBITEMS}
+            abierto={grupoAbierto === ID_GRUPO_RESERVAS}
+            contieneRutaActiva={rutaEnMisReservas}
+            panelId={`portal-submenu-${ID_GRUPO_RESERVAS}-${scope}`}
+            mobile={mobile}
+            onToggle={toggleGrupo}
+            onNavigate={onNavigate}
+          />
+
+          {linksDespuesDeReservas.map((item) => renderPrimerNivelLink(item, mobile, onNavigate))}
 
           <NavGroup
             id={ID_GRUPO_CUENTA}

@@ -10,8 +10,10 @@ import {
   ChevronRight,
   Clock,
   Info,
+  Layers,
   Lock,
   MapPin,
+  Search,
   Send,
   Users,
 } from 'lucide-react';
@@ -29,15 +31,18 @@ import {
 } from '@/features/reservas/hooks/useReservas';
 import {
   formatearPesos,
+  type EspacioParaReserva,
   type IntervaloOcupado,
   type Reserva,
 } from '@/features/reservas/types';
 import { isoADisplay } from '@/lib/utils/fecha';
 import { cn } from '@/lib/utils/cn';
 import { ROUTES } from '@/routes/paths';
+import { resolverImagenEspacioUrl } from '@/features/espacios/utils/imagenEspacio';
 import {
   PortalButton,
   PortalEmptyState,
+  PortalFieldInput,
   PortalFieldSelect,
   PortalSpinner,
   PortalSurface,
@@ -79,13 +84,73 @@ function mananaIso(): string {
   return next.toISOString().slice(0, 10);
 }
 
+type FiltroModalidad = 'TODOS' | 'POR_HORA' | 'DIA_COMPLETO';
+
+interface GrupoEspacioCatalogo {
+  espacio: EspacioParaReserva;
+  subespacios: EspacioParaReserva[];
+}
+
 /**
- * US-59 — Solicitud de reserva de espacios 100% nativa del Portal de Socios (dark mode).
- * Calendario de 42 celdas fijas, selectores oscuros propios y resumen presupuestario sin estilos admin.
+ * Agrupa espacios principales con sus subespacios activos para el catálogo.
+ * Si un subespacio está activo pero su padre no aparece en la lista, se muestra como card propia.
+ */
+function agruparEspaciosCatalogo(espacios: EspacioParaReserva[]): GrupoEspacioCatalogo[] {
+  const porId = new Map<number, EspacioParaReserva>();
+  for (const e of espacios) porId.set(e.id, e);
+
+  const hijosPorPadre = new Map<number, EspacioParaReserva[]>();
+  const huerfanos: EspacioParaReserva[] = [];
+
+  for (const e of espacios) {
+    if (e.espacioPadreId != null) {
+      if (porId.has(e.espacioPadreId)) {
+        const lista = hijosPorPadre.get(e.espacioPadreId) ?? [];
+        lista.push(e);
+        hijosPorPadre.set(e.espacioPadreId, lista);
+      } else {
+        huerfanos.push(e);
+      }
+    }
+  }
+
+  const grupos: GrupoEspacioCatalogo[] = [];
+  for (const e of espacios) {
+    if (e.espacioPadreId === null) {
+      grupos.push({
+        espacio: e,
+        subespacios: hijosPorPadre.get(e.id) ?? [],
+      });
+    }
+  }
+  for (const h of huerfanos) {
+    grupos.push({ espacio: h, subespacios: [] });
+  }
+  return grupos;
+}
+
+function coincideBusquedaEspacio(e: EspacioParaReserva, q: string): boolean {
+  if (!q) return true;
+  const texto = [
+    e.nombre,
+    e.ubicacion ?? '',
+    e.descripcion ?? '',
+    e.tipo,
+    e.espacioPadre?.nombre ?? '',
+    ...e.disciplinas.map((d) => d.nombre),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return texto.includes(q);
+}
+
+/**
+ * US-59 — Catálogo de espacios (con soporte jerárquico de subespacios) + solicitud de reserva
+ * 100% nativa del Portal de Socios (modo claro y oscuro).
  */
 export function PortalSolicitarReservaPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const espacioIdParam = Number(searchParams.get('espacioId') || 0);
 
   const {
@@ -94,7 +159,11 @@ export function PortalSolicitarReservaPage() {
     error: errorEspacios,
   } = useEspaciosParaReserva();
 
-  const [espacioId, setEspacioId] = useState<number | null>(null);
+  const [espacioId, setEspacioId] = useState<number | null>(() =>
+    espacioIdParam > 0 ? espacioIdParam : null,
+  );
+  const [busqueda, setBusqueda] = useState('');
+  const [filtroModalidad, setFiltroModalidad] = useState<FiltroModalidad>('TODOS');
   const [mesActual, setMesActual] = useState<Date>(() => {
     const [a, m] = hoyClubIso().split('-').map(Number);
     return new Date(a, m - 1, 1);
@@ -104,18 +173,71 @@ export function PortalSolicitarReservaPage() {
   const [horaFin, setHoraFin] = useState<string>('20:00');
   const [reservaCreada, setReservaCreada] = useState<Reserva | null>(null);
 
+  // Sincroniza deep-link (?espacioId=X) cuando cambia la URL o cargan los espacios
   useEffect(() => {
     if (espacios.length === 0) return;
-    if (espacioId !== null && espacios.some((e) => e.id === espacioId)) return;
-    const preseleccionado =
-      espacioIdParam > 0 ? espacios.find((e) => e.id === espacioIdParam) : undefined;
-    setEspacioId(preseleccionado?.id ?? espacios[0].id);
-  }, [espacios, espacioId, espacioIdParam]);
+    if (espacioIdParam > 0) {
+      const existe = espacios.some((e) => e.id === espacioIdParam);
+      if (existe) {
+        setEspacioId(espacioIdParam);
+      }
+    } else if (espacioId !== null && !espacios.some((e) => e.id === espacioId)) {
+      setEspacioId(null);
+    }
+  }, [espacios, espacioIdParam, espacioId]);
 
   const espacioSeleccionado = useMemo(
-    () => espacios.find((e) => e.id === espacioId) ?? null,
+    () => (espacioId !== null ? (espacios.find((e) => e.id === espacioId) ?? null) : null),
     [espacios, espacioId],
   );
+
+  const gruposCatalogo = useMemo(() => agruparEspaciosCatalogo(espacios), [espacios]);
+
+  const tieneAmbasModalidades = useMemo(() => {
+    const mods = new Set(espacios.map((e) => e.modalidad));
+    return mods.has('POR_HORA') && mods.has('DIA_COMPLETO');
+  }, [espacios]);
+
+  const gruposFiltrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return gruposCatalogo
+      .map(({ espacio, subespacios }) => {
+        const padreCoincideModalidad =
+          filtroModalidad === 'TODOS' || espacio.modalidad === filtroModalidad;
+        const padreCoincideTexto = coincideBusquedaEspacio(espacio, q);
+
+        const subsFiltrados = subespacios.filter((sub) => {
+          const modOk = filtroModalidad === 'TODOS' || sub.modalidad === filtroModalidad;
+          if (!modOk) return false;
+          // Si la búsqueda coincide con el padre, mantenemos todos sus subespacios visibles
+          return padreCoincideTexto || coincideBusquedaEspacio(sub, q);
+        });
+
+        const mostrarPadre =
+          (padreCoincideModalidad && padreCoincideTexto) || subsFiltrados.length > 0;
+        if (!mostrarPadre) return null;
+
+        return {
+          espacio,
+          subespacios: subsFiltrados,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [gruposCatalogo, busqueda, filtroModalidad]);
+
+  // Familia del espacio seleccionado (padre + todos sus subespacios activos) para cambio rápido en el Paso 2
+  const familiaSeleccionada = useMemo(() => {
+    if (!espacioSeleccionado) return null;
+    const padreId = espacioSeleccionado.espacioPadreId ?? espacioSeleccionado.id;
+    const padre = espacios.find((e) => e.id === padreId) ?? null;
+    const hijos = espacios.filter((e) => e.espacioPadreId === padreId);
+    if (hijos.length === 0) return null;
+    return {
+      nombrePadre: padre?.nombre ?? espacioSeleccionado.espacioPadre?.nombre ?? espacioSeleccionado.nombre,
+      padre,
+      hijos,
+    };
+  }, [espacioSeleccionado, espacios]);
 
   useEffect(() => {
     if (!espacioSeleccionado) return;
@@ -162,6 +284,15 @@ export function PortalSolicitarReservaPage() {
     setFecha('');
     setReservaCreada(null);
     solicitarMutation.reset();
+    setSearchParams({ espacioId: String(id) }, { replace: true });
+  };
+
+  const handleVolverAlCatalogo = () => {
+    setEspacioId(null);
+    setFecha('');
+    setReservaCreada(null);
+    solicitarMutation.reset();
+    setSearchParams({}, { replace: true });
   };
 
   const handleEnviar = async (e: React.FormEvent) => {
@@ -240,15 +371,11 @@ export function PortalSolicitarReservaPage() {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-[var(--portal-border-subtle)] pt-4">
             <PortalButton variant="primary" onClick={() => navigate(ROUTES.misReservas)}>
-              Ir a Mis reservas
+              Ir a Mis solicitudes
             </PortalButton>
             <PortalButton
               variant="secondary"
-              onClick={() => {
-                setReservaCreada(null);
-                setFecha('');
-                solicitarMutation.reset();
-              }}
+              onClick={handleVolverAlCatalogo}
             >
               Hacer otra solicitud
             </PortalButton>
@@ -258,20 +385,29 @@ export function PortalSolicitarReservaPage() {
     );
   }
 
+  // Título estable de la pantalla de detalle: si pertenece a una familia, siempre muestra el espacio principal
+  const tituloDetalle = familiaSeleccionada
+    ? familiaSeleccionada.nombrePadre
+    : espacioSeleccionado?.espacioPadre?.nombre ?? espacioSeleccionado?.nombre ?? 'Reservar espacio';
+
   return (
     <div className="space-y-6">
       <PortalTitleBar
-        title="Solicitar reserva de espacio"
-        summary="Elegí el espacio, consultá la disponibilidad y revisá el presupuesto y la seña antes de enviar tu solicitud."
+        title={espacioSeleccionado ? tituloDetalle : 'Reservar espacio'}
+        summary={
+          espacioSeleccionado
+            ? familiaSeleccionada
+              ? 'Elegí el sector o el espacio completo, consultá su calendario y revisá el presupuesto antes de solicitar.'
+              : 'Elegí fecha, consultá la disponibilidad y revisá el presupuesto y la seña antes de enviar tu solicitud.'
+            : 'Elegí el espacio que querés reservar para consultar fechas disponibles y tarifas.'
+        }
         actions={
-          <PortalButton
-            variant="secondary"
-            size="sm"
-            onClick={() => navigate(ROUTES.misReservas)}
-          >
-            <ArrowLeft size={14} />
-            Ver Mis reservas
-          </PortalButton>
+          espacioSeleccionado ? (
+            <PortalButton variant="secondary" size="sm" onClick={handleVolverAlCatalogo}>
+              <ArrowLeft size={14} />
+              Cambiar espacio
+            </PortalButton>
+          ) : undefined
         }
       />
 
@@ -295,59 +431,268 @@ export function PortalSolicitarReservaPage() {
         />
       )}
 
+      {/* PASO 1: Catálogo visual de espacios con agrupación de subespacios */}
+      {!cargandoEspacios && !errorEspacios && espacios.length > 0 && !espacioSeleccionado && (
+        <div className="space-y-5">
+          {(gruposCatalogo.length > 1 || tieneAmbasModalidades) && (
+            <PortalSurface className="p-3.5 sm:p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1 sm:max-w-sm">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute left-3 top-3 text-[var(--portal-text-muted)]"
+                    aria-hidden="true"
+                  />
+                  <PortalFieldInput
+                    id="buscar-espacio-catalogo"
+                    value={busqueda}
+                    placeholder="Buscar espacio, sector o ubicación…"
+                    className="pl-9"
+                    onChange={(e) => setBusqueda(e.target.value)}
+                  />
+                </div>
+
+                {tieneAmbasModalidades && (
+                  <div
+                    role="group"
+                    aria-label="Filtrar por modalidad"
+                    className="flex flex-wrap items-center gap-1.5"
+                  >
+                    {(
+                      [
+                        { value: 'TODOS', label: 'Todos' },
+                        { value: 'POR_HORA', label: 'Por hora' },
+                        { value: 'DIA_COMPLETO', label: 'Día completo' },
+                      ] as const
+                    ).map((opt) => {
+                      const activo = filtroModalidad === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={activo}
+                          onClick={() => setFiltroModalidad(opt.value)}
+                          className={cn(
+                            'inline-flex h-9 items-center rounded-[var(--radius-control)] border px-3 text-xs font-medium transition-colors cursor-pointer sm:h-8',
+                            activo
+                              ? 'border-transparent bg-[var(--portal-accent)] text-white'
+                              : 'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-1)] text-[var(--portal-text-secondary)] hover:border-[var(--portal-border-hover)] hover:bg-[var(--portal-surface-2)] hover:text-[var(--portal-text-primary)]',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </PortalSurface>
+          )}
+
+          {gruposFiltrados.length === 0 ? (
+            <PortalEmptyState
+              icon={<Building2 size={20} />}
+              title="No encontramos espacios con ese filtro"
+              description="Probá limpiando la búsqueda o cambiando la modalidad."
+              action={
+                <PortalButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setBusqueda('');
+                    setFiltroModalidad('TODOS');
+                  }}
+                >
+                  Limpiar filtros
+                </PortalButton>
+              }
+            />
+          ) : (
+            <div className="grid auto-rows-fr grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {gruposFiltrados.map(({ espacio, subespacios }) => (
+                <EspacioCatalogoCard
+                  key={espacio.id}
+                  espacio={espacio}
+                  subespacios={subespacios}
+                  onSeleccionar={handleSeleccionarEspacio}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* PASO 2: Disponibilidad, horarios y presupuesto del espacio seleccionado */}
       {espacioSeleccionado && (
         <form onSubmit={handleEnviar} className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7 xl:col-span-8">
-            {/* 1. Selector de espacio */}
-            <PortalSurface className="space-y-3.5 p-5">
-              <PortalFieldSelect
-                id="espacio-select"
-                label="1. Elegí el espacio"
-                value={espacioSeleccionado.id}
-                options={espacios.map((e) => ({
-                  value: e.id,
-                  label: `${e.nombre} (${e.modalidad === 'POR_HORA' ? 'Por hora' : 'Día completo'}) — ${formatearPesos(e.precio)}`,
-                }))}
-                onChange={(e) => handleSeleccionarEspacio(Number(e.target.value))}
-              />
-
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--portal-text-secondary)]">
-                <PortalTag tone="neutral">
-                  {espacioSeleccionado.modalidad === 'POR_HORA' ? 'Por hora' : 'Día completo'}
-                </PortalTag>
-                {espacioSeleccionado.descuentoSocio > 0 && (
-                  <PortalTag tone="active">
-                    {espacioSeleccionado.descuentoSocio}% OFF socios al día
-                  </PortalTag>
-                )}
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Users size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
-                  Capacidad: {espacioSeleccionado.capacidadMaxima} personas
-                </span>
-                {espacioSeleccionado.ubicacion && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin
-                      size={13}
-                      className="text-[var(--portal-text-muted)]"
+            {/* 1. Selector de subespacios (si es divisible) o ficha compacta (si es espacio simple) */}
+            <PortalSurface className="overflow-hidden">
+              {(() => {
+                const imagenDetalle = resolverImagenEspacioUrl(
+                  espacioSeleccionado.imagenUrl ?? familiaSeleccionada?.padre?.imagenUrl,
+                );
+                if (!imagenDetalle) return null;
+                return (
+                  <div className="relative h-44 w-full overflow-hidden border-b border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] sm:h-52">
+                    <img
+                      src={imagenDetalle}
+                      alt={espacioSeleccionado.nombre}
+                      className="h-full w-full object-cover"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent"
                       aria-hidden="true"
                     />
-                    {espacioSeleccionado.ubicacion}
-                  </span>
-                )}
-              </div>
+                  </div>
+                );
+              })()}
+              <div className="space-y-4 p-5">
+              {familiaSeleccionada ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="flex items-center gap-1.5 text-xs font-medium text-[var(--portal-text-secondary)]">
+                      <Layers size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
+                      <span>Elegí qué querés reservar</span>
+                    </h2>
+                    <span className="text-sm font-semibold text-[var(--portal-text-primary)] tabular-nums">
+                      {formatearPesos(espacioSeleccionado.precio)}{' '}
+                      <span className="text-xs font-normal text-[var(--portal-text-muted)]">
+                        {espacioSeleccionado.modalidad === 'POR_HORA' ? '/ hora' : '/ día'}
+                      </span>
+                    </span>
+                  </div>
 
-              {espacioSeleccionado.descripcion && (
-                <p className="text-xs leading-relaxed text-[var(--portal-text-muted)]">
-                  {espacioSeleccionado.descripcion}
-                </p>
+                  <div
+                    role="group"
+                    aria-label={`Sectores de ${familiaSeleccionada.nombrePadre}`}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {familiaSeleccionada.padre && (
+                      <button
+                        type="button"
+                        aria-pressed={espacioSeleccionado.id === familiaSeleccionada.padre.id}
+                        onClick={() => handleSeleccionarEspacio(familiaSeleccionada.padre!.id)}
+                        className={cn(
+                          'inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                          espacioSeleccionado.id === familiaSeleccionada.padre.id
+                            ? 'border-transparent bg-[var(--portal-accent)] text-white'
+                            : 'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)]',
+                        )}
+                      >
+                        <span>Espacio completo</span>
+                        <span className="opacity-75 tabular-nums">
+                          · {formatearPesos(familiaSeleccionada.padre.precio)}
+                        </span>
+                      </button>
+                    )}
+                    {familiaSeleccionada.hijos.map((sub) => {
+                      const activo = espacioSeleccionado.id === sub.id;
+                      return (
+                        <button
+                          key={sub.id}
+                          type="button"
+                          aria-pressed={activo}
+                          onClick={() => handleSeleccionarEspacio(sub.id)}
+                          className={cn(
+                            'inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-control)] border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                            activo
+                              ? 'border-transparent bg-[var(--portal-accent)] text-white'
+                              : 'border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)] text-[var(--portal-text-secondary)] hover:border-[var(--portal-border-hover)] hover:text-[var(--portal-text-primary)]',
+                          )}
+                        >
+                          <span>{sub.nombre}</span>
+                          <span className="opacity-75 tabular-nums">· {formatearPesos(sub.precio)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[var(--portal-border-subtle)] pt-3 text-xs text-[var(--portal-text-secondary)]">
+                    <PortalTag tone="neutral">
+                      {espacioSeleccionado.modalidad === 'POR_HORA' ? 'Por hora' : 'Día completo'}
+                    </PortalTag>
+                    {espacioSeleccionado.descuentoSocio > 0 && (
+                      <PortalTag tone="active">
+                        {espacioSeleccionado.descuentoSocio}% OFF socios al día
+                      </PortalTag>
+                    )}
+                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                      <Users size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
+                      Capacidad: {espacioSeleccionado.capacidadMaxima} personas
+                    </span>
+                    {espacioSeleccionado.ubicacion && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
+                        {espacioSeleccionado.ubicacion}
+                      </span>
+                    )}
+                  </div>
+
+                  {espacioSeleccionado.descripcion && (
+                    <p className="text-xs leading-relaxed text-[var(--portal-text-muted)]">
+                      {espacioSeleccionado.descripcion}
+                    </p>
+                  )}
+
+                  <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-[var(--portal-text-muted)]">
+                    <Info size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>
+                      {espacioSeleccionado.espacioPadreId === null
+                        ? 'Al reservar el espacio completo se bloquean automáticamente sus subespacios en ese turno.'
+                        : 'Si el espacio completo ya está reservado en ese turno, este sector figurará ocupado.'}
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--portal-text-secondary)]">
+                      <PortalTag tone="neutral">
+                        {espacioSeleccionado.modalidad === 'POR_HORA' ? 'Por hora' : 'Día completo'}
+                      </PortalTag>
+                      {espacioSeleccionado.descuentoSocio > 0 && (
+                        <PortalTag tone="active">
+                          {espacioSeleccionado.descuentoSocio}% OFF socios al día
+                        </PortalTag>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 tabular-nums">
+                        <Users size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
+                        Capacidad: {espacioSeleccionado.capacidadMaxima} personas
+                      </span>
+                      {espacioSeleccionado.ubicacion && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin size={13} className="text-[var(--portal-text-muted)]" aria-hidden="true" />
+                          {espacioSeleccionado.ubicacion}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="whitespace-nowrap text-right tabular-nums">
+                      <span className="text-base font-semibold text-[var(--portal-text-primary)]">
+                        {formatearPesos(espacioSeleccionado.precio)}
+                      </span>{' '}
+                      <span className="text-xs text-[var(--portal-text-muted)]">
+                        {espacioSeleccionado.modalidad === 'POR_HORA' ? '/ hora' : '/ día'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {espacioSeleccionado.descripcion && (
+                    <p className="text-xs leading-relaxed text-[var(--portal-text-muted)]">
+                      {espacioSeleccionado.descripcion}
+                    </p>
+                  )}
+                </>
               )}
+              </div>
             </PortalSurface>
 
-            {/* 2. Calendario oscuro y horarios */}
+            {/* 2. Calendario y horarios */}
             <PortalSurface className="space-y-5 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-xs font-medium text-[var(--portal-text-secondary)]">
-                  2. Seleccioná fecha
+                  Seleccioná fecha
                   {espacioSeleccionado.modalidad === 'POR_HORA' ? ' y horario' : ''}
                 </h2>
                 {espacioSeleccionado.modalidad === 'DIA_COMPLETO' && (
@@ -390,6 +735,13 @@ export function PortalSolicitarReservaPage() {
                 />
                 Resumen y presupuesto
               </h2>
+              {familiaSeleccionada && (
+                <p className="mt-1 text-xs text-[var(--portal-text-muted)]">
+                  {espacioSeleccionado.espacioPadreId === null
+                    ? 'Espacio completo'
+                    : espacioSeleccionado.nombre}
+                </p>
+              )}
 
               {!fecha && (
                 <p className="mt-3 text-xs leading-relaxed text-[var(--portal-text-secondary)]">
@@ -820,5 +1172,138 @@ function PortalCalendarioDisponibilidad({
         </div>
       )}
     </div>
+  );
+}
+
+interface EspacioCatalogoCardProps {
+  espacio: EspacioParaReserva;
+  subespacios: EspacioParaReserva[];
+  onSeleccionar: (id: number) => void;
+}
+
+/**
+ * Tarjeta de espacio del catálogo del Portal de Socios.
+ * Si el espacio es divisible, agrupa sus subespacios activos como accesos directos
+ * dentro de la misma card para evitar duplicación visual en el catálogo.
+ */
+function EspacioCatalogoCard({
+  espacio,
+  subespacios,
+  onSeleccionar,
+}: EspacioCatalogoCardProps) {
+  const tieneSubespacios = subespacios.length > 0;
+  const preciosDisponibles = tieneSubespacios
+    ? [espacio.precio, ...subespacios.map((s) => s.precio)]
+    : [espacio.precio];
+  const precioMinimo = Math.min(...preciosDisponibles);
+  const muestraDesde = tieneSubespacios && precioMinimo < espacio.precio;
+  const unidadPrecio = espacio.modalidad === 'POR_HORA' ? '/ hora' : '/ día';
+  const imagenSrc = resolverImagenEspacioUrl(espacio.imagenUrl);
+
+  return (
+    <PortalSurface
+      data-testid={`espacio-card-${espacio.id}`}
+      className="group flex h-full flex-col justify-between overflow-hidden transition-colors duration-150 hover:border-[var(--portal-border-hover)]"
+    >
+      <div>
+        <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--portal-border-subtle)] bg-[var(--portal-surface-2)]">
+          {imagenSrc ? (
+            <>
+              <img
+                src={imagenSrc}
+                alt={espacio.nombre}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+              />
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent"
+                aria-hidden="true"
+              />
+            </>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[var(--portal-text-muted)]/60">
+              <Building2 size={28} aria-hidden="true" />
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3 p-5 pb-0">
+          {/* 1. Título a ancho completo (sin badge a la derecha que lo parta en 2 líneas) */}
+          <div className="min-w-0 space-y-1">
+            {espacio.espacioPadre && (
+              <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--portal-text-muted)]">
+                <Layers size={11} aria-hidden="true" />
+                <span className="truncate">En {espacio.espacioPadre.nombre}</span>
+              </p>
+            )}
+            <h2
+              title={espacio.nombre}
+              className="truncate text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--portal-text-primary)]"
+            >
+              {espacio.nombre}
+            </h2>
+          </div>
+
+          {/* 2. Fila de badges siempre presente (modalidad + opcionales): mantiene misma altura en toda la fila */}
+          <div className="flex min-h-[22px] flex-wrap items-center gap-1.5">
+            <PortalTag tone="neutral">
+              {espacio.modalidad === 'POR_HORA' ? 'Por hora' : 'Día completo'}
+            </PortalTag>
+            {espacio.descuentoSocio > 0 && (
+              <PortalTag tone="active">{espacio.descuentoSocio}% OFF socios</PortalTag>
+            )}
+            {tieneSubespacios && (
+              <PortalTag tone="membership">
+                <Layers size={11} className="mr-1 shrink-0" aria-hidden="true" />
+                {subespacios.length} {subespacios.length === 1 ? 'sector' : 'sectores'} o completo
+              </PortalTag>
+            )}
+          </div>
+
+          {/* 3. Metadata alineada al mismo nivel en todas las cards */}
+          <div className="space-y-1 text-xs text-[var(--portal-text-secondary)]">
+            <p className="flex items-center gap-1.5 tabular-nums">
+              <Users size={13} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden="true" />
+              <span>Hasta {espacio.capacidadMaxima} personas</span>
+            </p>
+            {espacio.ubicacion && (
+              <p className="flex items-center gap-1.5">
+                <MapPin size={13} className="shrink-0 text-[var(--portal-text-muted)]" aria-hidden="true" />
+                <span className="truncate">{espacio.ubicacion}</span>
+              </p>
+            )}
+          </div>
+
+          {/* 4. Descripción */}
+          {espacio.descripcion && (
+            <p className="line-clamp-2 text-xs leading-relaxed text-[var(--portal-text-muted)]">
+              {espacio.descripcion}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Pie estrictamente uniforme (1 sola línea): todas las líneas divisoras quedan al mismo nivel */}
+      <div className="mx-5 mt-5 flex items-center justify-between gap-3 border-t border-[var(--portal-border-subtle)] pb-5 pt-3.5">
+        <div className="flex min-w-0 items-baseline gap-1 whitespace-nowrap tabular-nums">
+          {muestraDesde && (
+            <span className="text-[11px] font-medium text-[var(--portal-text-muted)]">Desde</span>
+          )}
+          <span className="text-[17px] font-semibold tracking-tight text-[var(--portal-text-primary)]">
+            {formatearPesos(precioMinimo)}
+          </span>
+          <span className="text-[11px] text-[var(--portal-text-muted)]">{unidadPrecio}</span>
+        </div>
+
+        <PortalButton
+          variant="primary"
+          size="sm"
+          className="h-9 shrink-0 px-4 sm:h-8 sm:px-3.5"
+          onClick={() => onSeleccionar(espacio.id)}
+        >
+          Reservar
+        </PortalButton>
+      </div>
+    </PortalSurface>
   );
 }
