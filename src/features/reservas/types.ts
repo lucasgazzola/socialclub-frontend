@@ -80,6 +80,7 @@ export interface EspacioParaReserva {
   modalidad: 'POR_HORA' | 'DIA_COMPLETO';
   ubicacion: string | null;
   descripcion: string | null;
+  imagenUrl?: string | null;
   espacioPadreId: number | null;
   espacioPadre: { id: number; nombre: string } | null;
   subespacios: { id: number; nombre: string }[];

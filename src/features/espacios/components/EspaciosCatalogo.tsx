@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Card, Input, Modal, Select } from '@/components/ui';
 import { ROUTES } from '@/routes/paths';
+import { resolverImagenEspacioUrl } from '../utils/imagenEspacio';
 import {
   MODALIDAD_RESERVA_LABELS,
   TIPO_ESPACIO_LABELS,
@@ -207,31 +208,53 @@ export function EspaciosCatalogo({
               >
                 <div>
                   {/* Banner / Cabecera de la Tarjeta */}
-                  <div
-                    className={`relative flex h-32 items-center justify-center bg-gradient-to-br ${colorFondoTipo(
-                      espacio.tipo,
-                    )} p-4`}
-                  >
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 shadow-xs backdrop-blur-xs">
-                      <IconoTipo tipo={espacio.tipo} />
-                    </div>
+                  {(() => {
+                    const imagenSrc = resolverImagenEspacioUrl(espacio.imagenUrl);
+                    return (
+                      <div
+                        className={`relative flex h-40 items-center justify-center overflow-hidden ${
+                          imagenSrc
+                            ? 'bg-slate-900'
+                            : `bg-gradient-to-br ${colorFondoTipo(espacio.tipo)} p-4`
+                        }`}
+                      >
+                        {imagenSrc ? (
+                          <>
+                            <img
+                              src={imagenSrc}
+                              alt={espacio.nombre}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+                            />
+                            <div
+                              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/40"
+                              aria-hidden="true"
+                            />
+                          </>
+                        ) : (
+                          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 shadow-xs backdrop-blur-xs">
+                            <IconoTipo tipo={espacio.tipo} />
+                          </div>
+                        )}
 
-                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                      <Badge variant="outline" className="bg-white/80 backdrop-blur-xs font-medium">
-                        {TIPO_ESPACIO_LABELS[espacio.tipo]}
-                      </Badge>
-                      <Badge variant="secondary" className="bg-white/80 backdrop-blur-xs font-medium">
-                        {MODALIDAD_RESERVA_LABELS[espacio.modalidad]}
-                      </Badge>
-                    </div>
+                        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                          <Badge variant="outline" className="bg-white/90 backdrop-blur-xs font-medium">
+                            {TIPO_ESPACIO_LABELS[espacio.tipo]}
+                          </Badge>
+                          <Badge variant="secondary" className="bg-white/90 backdrop-blur-xs font-medium">
+                            {MODALIDAD_RESERVA_LABELS[espacio.modalidad]}
+                          </Badge>
+                        </div>
 
-                    {cantSubs > 0 && (
-                      <div className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-0.5 text-xs font-medium text-white shadow-xs backdrop-blur-xs">
-                        <Layers size={12} aria-hidden="true" />
-                        <span>{cantSubs} sub-unidades</span>
+                        {cantSubs > 0 && (
+                          <div className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-xs font-medium text-white shadow-xs backdrop-blur-xs">
+                            <Layers size={12} aria-hidden="true" />
+                            <span>{cantSubs} sub-unidades</span>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
 
                   {/* Cuerpo */}
                   <div className="p-5">
@@ -329,6 +352,19 @@ export function EspaciosCatalogo({
       >
         {espacioSeleccionado && (
           <div className="space-y-4">
+            {(() => {
+              const imagenModal = resolverImagenEspacioUrl(espacioSeleccionado.imagenUrl);
+              if (!imagenModal) return null;
+              return (
+                <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+                  <img
+                    src={imagenModal}
+                    alt={espacioSeleccionado.nombre}
+                    className="h-44 w-full object-cover"
+                  />
+                </div>
+              );
+            })()}
             <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-xs text-brand-900 space-y-2">
               <div className="flex items-center gap-2 font-semibold">
                 <Sparkles size={16} className="text-brand-600 shrink-0" />

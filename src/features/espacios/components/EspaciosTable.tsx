@@ -2,6 +2,7 @@ import { Layers, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { Badge, Button, HeaderOrdenable } from '@/components/ui';
 import type { SentidoOrden } from '@/components/ui';
 import { cn } from '@/lib/utils/cn';
+import { resolverImagenEspacioUrl } from '../utils/imagenEspacio';
 import {
   MODALIDAD_RESERVA_LABELS,
   TIPO_ESPACIO_LABELS,
@@ -117,38 +118,54 @@ export function EspaciosTable({
                   className="border-b border-slate-100 last:border-b-0 transition-colors hover:bg-slate-50/70"
                   data-testid={`espacio-row-${espacio.id}`}
                 >
-                  <td className="max-w-[220px] px-3 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate font-medium text-slate-900" title={espacio.nombre}>
-                        {espacio.nombre}
-                      </span>
-                      {resumenComposite && (
-                        <button
-                          type="button"
-                          onClick={() => onEditar?.(espacio, 'subespacios')}
-                          className={cn(
-                            'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer border',
-                            resumenComposite.inactivo
-                              ? 'bg-rose-50 text-rose-700 border-rose-200/80 hover:bg-rose-100'
-                              : 'bg-brand-50 text-brand-700 border-brand-200/70 hover:bg-brand-100',
+                  <td className="max-w-[260px] px-3 py-3">
+                    <div className="flex items-center gap-3">
+                      {(() => {
+                        const thumbSrc = resolverImagenEspacioUrl(espacio.imagenUrl);
+                        if (!thumbSrc) return null;
+                        return (
+                          <img
+                            src={thumbSrc}
+                            alt={espacio.nombre}
+                            loading="lazy"
+                            className="h-10 w-14 shrink-0 rounded-lg border border-slate-200/80 bg-slate-100 object-cover"
+                          />
+                        );
+                      })()}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-medium text-slate-900" title={espacio.nombre}>
+                            {espacio.nombre}
+                          </span>
+                          {resumenComposite && (
+                            <button
+                              type="button"
+                              onClick={() => onEditar?.(espacio, 'subespacios')}
+                              className={cn(
+                                'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer border',
+                                resumenComposite.inactivo
+                                  ? 'bg-rose-50 text-rose-700 border-rose-200/80 hover:bg-rose-100'
+                                  : 'bg-brand-50 text-brand-700 border-brand-200/70 hover:bg-brand-100',
+                              )}
+                              title={`Gestionar sub-espacios: ${resumenComposite.detalle}`}
+                            >
+                              <Layers size={11} aria-hidden="true" className="shrink-0" />
+                              <span>{resumenComposite.etiqueta}</span>
+                            </button>
                           )}
-                          title={`Gestionar sub-espacios: ${resumenComposite.detalle}`}
-                        >
-                          <Layers size={11} aria-hidden="true" className="shrink-0" />
-                          <span>{resumenComposite.etiqueta}</span>
-                        </button>
-                      )}
+                        </div>
+                        {espacio.ubicacion && (
+                          <div className="mt-0.5 truncate text-xs text-slate-500" title={espacio.ubicacion}>
+                            {espacio.ubicacion}
+                          </div>
+                        )}
+                        {espacio.espacioPadre && (
+                          <div className="mt-0.5 truncate text-xs text-slate-400">
+                            Pertenece a: {espacio.espacioPadre.nombre}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    {espacio.ubicacion && (
-                      <div className="mt-0.5 truncate text-xs text-slate-500" title={espacio.ubicacion}>
-                        {espacio.ubicacion}
-                      </div>
-                    )}
-                    {espacio.espacioPadre && (
-                      <div className="mt-0.5 truncate text-xs text-slate-400">
-                        Pertenece a: {espacio.espacioPadre.nombre}
-                      </div>
-                    )}
                   </td>
                   <td className="px-2.5 py-3 whitespace-nowrap text-slate-600">
                     {TIPO_ESPACIO_LABELS[espacio.tipo] ?? espacio.tipo}

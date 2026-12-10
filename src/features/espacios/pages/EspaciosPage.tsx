@@ -34,6 +34,7 @@ import {
   useEliminarEspacio,
   useEspacios,
   useReactivarEspacio,
+  useSubirImagenEspacio,
 } from '../hooks/useEspacios';
 import {
   MODALIDAD_RESERVA_LABELS,
@@ -126,6 +127,7 @@ export function EspaciosPage() {
   });
 
   const crearEspacio = useCrearEspacio();
+  const subirImagenEspacio = useSubirImagenEspacio();
   const agregarBloqueo = useAgregarBloqueo();
   const eliminarEspacio = useEliminarEspacio();
   const reactivarEspacio = useReactivarEspacio();
@@ -241,8 +243,11 @@ export function EspaciosPage() {
     [data, espaciosVisibles, pagina, porPagina],
   );
 
-  const handleCrear = async (payload: CreateEspacioPayload) => {
+  const handleCrear = async (payload: CreateEspacioPayload, imagenArchivo?: File | null) => {
     const creado = await crearEspacio.mutateAsync(payload);
+    if (imagenArchivo && creado?.id) {
+      await subirImagenEspacio.mutateAsync({ espacioId: creado.id, archivo: imagenArchivo });
+    }
     setModalCrearAbierto(false);
     setPagina(1);
     const cantSubs =
@@ -343,7 +348,7 @@ export function EspaciosPage() {
         <EspacioForm
           onSubmit={handleCrear}
           onCancel={() => setModalCrearAbierto(false)}
-          guardando={crearEspacio.isPending}
+          guardando={crearEspacio.isPending || subirImagenEspacio.isPending}
           submitLabel="Crear espacio"
         />
       </Modal>

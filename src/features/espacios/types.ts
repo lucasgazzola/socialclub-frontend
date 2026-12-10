@@ -64,6 +64,7 @@ export interface Espacio {
   modalidad: ModalidadReserva;
   ubicacion: string | null;
   descripcion: string | null;
+  imagenUrl?: string | null;
   espacioPadreId?: number | null;
   espacioPadre?: { id: number; nombre: string; ubicacion?: string | null } | null;
   subespacios?: SubespacioResumen[];

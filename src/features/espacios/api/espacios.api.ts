@@ -83,4 +83,20 @@ export const espaciosApi = {
     );
     return response.data;
   },
+
+  /** Sube o reemplaza la imagen de portada de un espacio físico (JPG, PNG o WebP). */
+  async subirImagen(id: number, archivo: File): Promise<Espacio> {
+    const formData = new FormData();
+    formData.append('imagen', archivo);
+    const response = await apiClient.post<Espacio>(`/espacios/${id}/imagen`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return response.data;
+  },
+
+  /** Elimina la imagen de portada de un espacio físico. */
+  async eliminarImagen(id: number): Promise<Espacio> {
+    const response = await apiClient.delete<Espacio>(`/espacios/${id}/imagen`);
+    return response.data;
+  },
 };

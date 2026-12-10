@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button, Input, Select, ModalActions } from '@/components/ui';
 import { useDisciplinasActivas } from '@/features/disciplinas/hooks/useDisciplinasActivas';
+import { EspacioImagenField } from './EspacioImagenField';
 import {
   espacioSchema,
   normalizarEspacioPayload,
@@ -27,7 +28,7 @@ import {
 } from '../types';
 
 interface EspacioFormProps {
-  onSubmit: (payload: CreateEspacioPayload) => Promise<void>;
+  onSubmit: (payload: CreateEspacioPayload, imagenArchivo?: File | null) => Promise<void>;
   onCancel?: () => void;
   guardando?: boolean;
   submitLabel?: string;
@@ -79,6 +80,18 @@ export function EspacioForm({
   const { disciplinas, cargando: cargandoDisciplinas } = useDisciplinasActivas();
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [esConflicto409, setEsConflicto409] = useState(false);
+  const [imagenArchivo, setImagenArchivo] = useState<File | null>(null);
+  const [imagenPreviewUrl, setImagenPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!imagenArchivo) {
+      setImagenPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(imagenArchivo);
+    setImagenPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imagenArchivo]);
 
   const {
     register,
@@ -198,7 +211,11 @@ export function EspacioForm({
     setEsConflicto409(false);
     try {
       const payload = normalizarEspacioPayload(values);
-      await onSubmit(payload);
+      if (imagenArchivo) {
+        await onSubmit(payload, imagenArchivo);
+      } else {
+        await onSubmit(payload);
+      }
     } catch (err) {
       const status = (err as { status?: number })?.status;
       const mensaje =
@@ -394,6 +411,15 @@ export function EspacioForm({
           <p className="mt-1 text-xs font-medium text-rose-600">{errors.descripcion.message}</p>
         )}
       </div>
+
+      {/* Imagen de portada opcional */}
+      <EspacioImagenField
+        imagenUrl={imagenPreviewUrl}
+        nombreEspacio={nombreWatch}
+        deshabilitado={guardando || isSubmitting}
+        onSeleccionarArchivo={(archivo) => setImagenArchivo(archivo)}
+        onQuitarImagen={() => setImagenArchivo(null)}
+      />
 
       {/* 3. Patrón Composite — Sub-espacios / Unidades Múltiples (Opcional) */}
       <fieldset className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">

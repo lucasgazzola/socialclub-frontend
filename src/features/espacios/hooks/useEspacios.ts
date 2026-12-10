@@ -139,3 +139,46 @@ export function useEliminarBloqueo() {
     },
   });
 }
+
+export function useSubirImagenEspacio() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ espacioId, archivo }: { espacioId: number; archivo: File }) =>
+      espaciosApi.subirImagen(espacioId, archivo),
+    onSuccess: (_, variables) => {
+      void queryClient.invalidateQueries({ queryKey: ESPACIOS_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: [...ESPACIOS_QUERY_KEY, 'detalle', variables.espacioId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ['reservas', 'espacios'] });
+      toast.success('Imagen de portada actualizada correctamente');
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        error instanceof Error ? error.message : 'No se pudo subir la imagen de portada.',
+      );
+    },
+  });
+}
+
+export function useEliminarImagenEspacio() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (espacioId: number) => espaciosApi.eliminarImagen(espacioId),
+    onSuccess: (_, espacioId) => {
+      void queryClient.invalidateQueries({ queryKey: ESPACIOS_QUERY_KEY });
+      void queryClient.invalidateQueries({
+        queryKey: [...ESPACIOS_QUERY_KEY, 'detalle', espacioId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ['reservas', 'espacios'] });
+      toast.success('Imagen de portada eliminada');
+    },
+    onError: (error: unknown) => {
+      toast.error(
+        error instanceof Error ? error.message : 'No se pudo eliminar la imagen de portada.',
+      );
+    },
+  });
+}

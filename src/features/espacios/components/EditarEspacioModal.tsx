@@ -41,9 +41,12 @@ import {
   useCrearEspacio,
   useEliminarBloqueo,
   useEliminarEspacio,
+  useEliminarImagenEspacio,
   useEspacio,
   useReactivarEspacio,
+  useSubirImagenEspacio,
 } from '../hooks/useEspacios';
+import { EspacioImagenField } from './EspacioImagenField';
 
 const espacioEditSchema = z
   .object({
@@ -129,6 +132,8 @@ export function EditarEspacioModal({
   const agregarBloqueo = useAgregarBloqueo();
   const actualizarBloqueo = useActualizarBloqueo();
   const eliminarBloqueo = useEliminarBloqueo();
+  const subirImagen = useSubirImagenEspacio();
+  const eliminarImagen = useEliminarImagenEspacio();
 
   const {
     register,
@@ -657,6 +662,33 @@ export function EditarEspacioModal({
                   className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-brand-500 focus:outline-hidden"
                 />
               </div>
+
+              {/* Imagen de portada (solo en espacios principales; los sub-espacios heredan la del padre) */}
+              {idObjetivo &&
+                espacioHijoId === null &&
+                (espacioDetalle?.espacioPadreId ?? espacio?.espacioPadreId ?? null) === null && (
+                <div className="sm:col-span-2">
+                  <EspacioImagenField
+                    imagenUrl={espacioDetalle?.imagenUrl ?? espacio?.imagenUrl}
+                    nombreEspacio={espacioDetalle?.nombre ?? espacio?.nombre}
+                    cargando={subirImagen.isPending || eliminarImagen.isPending}
+                    onSeleccionarArchivo={(archivo) => {
+                      void subirImagen.mutateAsync({ espacioId: idObjetivo, archivo }).then(() => {
+                        void refetchEspacio();
+                      });
+                    }}
+                    onQuitarImagen={
+                      espacioDetalle?.imagenUrl || espacio?.imagenUrl
+                        ? () => {
+                            void eliminarImagen.mutateAsync(idObjetivo).then(() => {
+                              void refetchEspacio();
+                            });
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
+              )}
 
               {/* Tarifas */}
               <div>
